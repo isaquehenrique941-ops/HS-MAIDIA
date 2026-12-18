@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>try{if(!sessionStorage.getItem("hs-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("loading")}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e0e">
+<title>HS Mídia — Videomaker &amp; Storymaker</title>
+<meta name="description" content="HS Mídia — Isaque Henrique, videomaker e storymaker em Belo Horizonte. Tenho 13 anos, mas já fui a trabalho para São Paulo, Salvador e Fortaleza.">
+<meta property="og:title" content="HS Mídia — Videomaker & Storymaker">
+<meta property="og:description" content="Registro marcas, eventos e momentos para reviver de novo. Belo Horizonte e região.">
+<meta property="og:image" content="/assets/work-santini-beauty-fair-2026.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e0e0e; --ink2:#161616; --ink3:#1f1f1f;
+  --paper:#F4F4F2; --white:#fff; --grafite:#171717; --cinza:#737373; --line:#dfdfda;
+  --mute:#9a9a9a;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--ink);color:var(--white);font-family:Inter,Arial,sans-serif;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--white);color:var(--ink)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.wrap{width:min(1240px,92vw);margin:0 auto}
+section{position:relative;padding:clamp(84px,11vw,150px) 0}
+.logo rect{fill:currentColor}
+
+/* grain */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+.eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--mute);
+  display:inline-flex;align-items:center;gap:14px}
+.eyebrow::before{content:"";width:34px;height:1px;background:currentColor}
+h2.title{font-weight:800;letter-spacing:-.035em;line-height:1;font-size:clamp(2.4rem,6vw,4.6rem);margin:20px 0 20px}
+h2.title .thin{font-weight:300;color:var(--mute)}
+.lead{color:var(--mute);max-width:600px;font-size:1.08rem}
+
+.rv{opacity:0;filter:blur(14px);transform:translateY(40px) scale(.985);transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease)}
+.rv.in{opacity:1;filter:blur(0);transform:none}
+/* títulos: palavra por palavra saindo do desfoque */
+.title.rv,.hero h1.rv{opacity:1;filter:none;transform:none;transition:none}
+.w{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.45em);transition:opacity .9s var(--ease),filter .9s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i)*65ms)}
+.in .w{opacity:1;filter:blur(0);transform:none}
+/* sections subindo com cantos arredondados */
+section:not(.keepflat){border-radius:44px 44px 0 0;margin-top:-44px;z-index:1}
+.marquee+section{margin-top:0}
+section+.marquee{position:relative;z-index:0}
+@media(max-width:700px){section:not(.keepflat){border-radius:30px 30px 0 0;margin-top:-30px}.marquee+section{margin-top:0}}
+/* abertura */
+#intro{position:fixed;inset:0;z-index:1000;background:var(--ink);display:grid;place-items:center;overflow:hidden;transition:opacity .8s var(--ease) .15s,visibility 0s linear 1s}
+#intro.go{opacity:0;visibility:hidden}
+#intro svg{width:min(190px,38vw);height:auto;color:var(--white);opacity:0;filter:blur(26px);transform:scale(.9);animation:introIn 1.2s var(--ease) .15s forwards}
+#intro.go svg{animation:none;opacity:0;filter:blur(10px);transform:scale(34);transition:transform 1s cubic-bezier(.7,0,.2,1),filter 1s,opacity .5s .5s}
+@keyframes introIn{to{opacity:1;filter:blur(0);transform:scale(1)}}
+html.loading{overflow:hidden}
+html.loading .hero-logo svg rect{animation-play-state:paused}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 32px;border-radius:999px;
+  font-size:.76rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border:1px solid transparent;
+  transition:transform .35s var(--ease),background .3s,color .3s,box-shadow .35s}
+.btn:hover{transform:translateY(-3px)}
+.btn:active{transform:scale(.97)}
+.btn-white{background:var(--white);color:var(--ink)}
+.btn-white:hover{box-shadow:0 14px 40px rgba(255,255,255,.18)}
+.btn-ghost{border-color:#444;color:var(--white);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:var(--white);background:rgba(255,255,255,.08)}
+.btn-dark{background:var(--ink);color:var(--white)}
+.btn-sm{min-height:44px;padding:0 22px}
+
+/* nav */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;width:min(1100px,94vw);
+  display:flex;align-items:center;gap:26px;padding:8px 10px 8px 20px;border-radius:999px;
+  background:rgba(22,22,22,.6);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.09);transition:background .3s}
+nav.scrolled{background:rgba(14,14,14,.82)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:42px;height:auto}
+.brand b{font-weight:800;letter-spacing:.03em;font-size:1rem}
+.brand b span{font-weight:300}
+.links{display:flex;gap:26px;font-size:.7rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+.links a{color:var(--mute);transition:color .25s}
+.links a:hover{color:var(--white)}
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--white);z-index:150;transform:scaleX(0);transform-origin:0 50%}
+
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:center;padding:140px 0 90px;overflow:clip;
+  background:radial-gradient(900px 600px at 78% 30%,rgba(255,255,255,.09),transparent 60%),
+             radial-gradient(700px 500px at 10% 100%,rgba(255,255,255,.05),transparent 60%),var(--ink)}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+.hero h1{font-weight:800;letter-spacing:-.045em;line-height:.93;font-size:clamp(3.1rem,8.4vw,7.2rem);margin:26px 0 30px}
+.hero h1 .thin{font-weight:300;color:#bdbdbd}
+.hero h1 .outline{color:transparent;-webkit-text-stroke:2px var(--white)}
+.hero p.sub{color:var(--mute);font-size:clamp(1.05rem,1.8vw,1.22rem);max-width:540px}
+.hero p.sub strong{color:var(--white)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.hero-logo{position:relative;display:grid;place-items:center;aspect-ratio:1}
+.hero-logo::before{content:"";position:absolute;inset:6%;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(255,255,255,.0),rgba(255,255,255,.16),rgba(255,255,255,0) 40%);
+  animation:spin 14s linear infinite;filter:blur(28px)}
+.hero-logo .ring{position:absolute;inset:0;border:1px solid rgba(255,255,255,.1);border-radius:50%}
+.hero-logo .ring.r2{inset:12%;border-style:dashed;border-color:rgba(255,255,255,.14);animation:spin 60s linear infinite reverse}
+.hero-logo svg{position:relative;width:62%;height:auto;color:var(--white);filter:drop-shadow(0 20px 50px rgba(255,255,255,.18));
+  animation:float 7s ease-in-out infinite}
+.hero-logo svg rect{opacity:0;transform-box:fill-box;transform-origin:center;animation:block .8s var(--ease) forwards}
+.hero-logo svg rect:nth-child(1){animation-delay:.1s}.hero-logo svg rect:nth-child(2){animation-delay:.2s}
+.hero-logo svg rect:nth-child(3){animation-delay:.4s}.hero-logo svg rect:nth-child(4){animation-delay:.3s}
+.hero-logo svg rect:nth-child(5){animation-delay:.35s}.hero-logo svg rect:nth-child(6){animation-delay:.5s}
+.hero-logo svg rect:nth-child(7){animation-delay:.6s}
+@keyframes block{from{opacity:0;transform:translateY(-50px) scaleY(.2)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-14px)}}
+.meta{display:flex;flex-wrap:wrap;gap:14px 40px;margin-top:64px;padding-top:26px;border-top:1px solid #262626;
+  font-size:.68rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
+.meta b{color:var(--white)}
+.scroll-hint{position:absolute;left:50%;bottom:26px;translate:-50% 0;font-size:.62rem;letter-spacing:.4em;color:#555;text-transform:uppercase}
+
+/* marquee */
+.marquee{background:var(--white);color:var(--ink);overflow:hidden;padding:18px 0;border-block:1px solid var(--white)}
+.mq{display:flex;width:max-content;animation:mq 40s linear infinite}
+.mq span{font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.9rem;padding:0 26px;white-space:nowrap}
+.mq i{font-style:normal;font-weight:300;color:#999;margin-left:52px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* história */
+.hist{background:var(--paper);color:var(--grafite)}
+.hist .eyebrow{color:var(--cinza)}
+.hist h2.title .thin{color:#a0a09a}
+.hist-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,7vw,100px);align-items:start;margin-top:50px}
+.hist-copy p{color:#5c5c58;font-size:1.06rem;margin-bottom:20px;max-width:620px}
+.hist-copy p strong{color:var(--grafite)}
+.quote{font-weight:700;letter-spacing:-.02em;line-height:1.28;font-size:clamp(1.5rem,3vw,2.1rem);
+  margin:40px 0;padding:6px 0 6px 28px;border-left:5px solid var(--grafite)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:34px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:24px 18px;transition:transform .4s var(--ease),background .35s,color .35s}
+.stat:hover{transform:translateY(-6px);background:var(--grafite);color:var(--white)}
+.stat b{display:block;font-size:clamp(2.1rem,4.2vw,3rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat>span{font-size:.62rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--cinza)}
+.stat:hover>span{color:#b5b5b5}
+.side{position:sticky;top:110px;display:grid;gap:14px}
+.card-logo{border-radius:24px;padding:clamp(34px,5vw,56px);display:grid;place-items:center;text-align:center;gap:26px;
+  background:var(--white);border:1px solid var(--line)}
+.card-logo svg{width:min(260px,70%);height:auto}
+.card-logo.dark{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.card-logo .cap{font-size:.64rem;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--cinza)}
+.card-logo.dark .cap{color:var(--mute)}
+.cities{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.city{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 16px;transition:transform .4s var(--ease),background .3s,color .3s}
+.city:hover{transform:translateY(-5px);background:var(--grafite);color:var(--white)}
+.city b{display:block;font-size:1rem;font-weight:800;line-height:1.2}
+.city span{font-size:.58rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--cinza)}
+.city:hover span{color:#b5b5b5}
+.timeline{margin-top:90px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+.tl{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:26px;position:relative;
+  transition:transform .45s var(--ease),box-shadow .45s}
+.tl:hover{transform:translateY(-8px);box-shadow:0 30px 60px rgba(0,0,0,.12)}
+.tl .when{font-size:.64rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--cinza)}
+.tl .n{position:absolute;top:18px;right:22px;font-size:1.6rem;font-weight:200;color:#cfcfc9}
+.tl h3{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:22px 0 8px;line-height:1.15}
+.tl p{color:#5c5c58;font-size:.93rem}
+
+/* trabalhos */
+.works{background:var(--ink)}
+.works-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+@media (max-width:1200px){.works-grid{grid-template-columns:repeat(2,1fr)}}
+.work{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/5.3;background:var(--ink3);isolation:isolate}
+.work img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(.85);
+  transform:scale(1.04);transition:transform 1.2s var(--ease),filter .7s}
+.work:hover img{transform:scale(1.1);filter:grayscale(0) brightness(.95)}
+.work::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,14,14,0) 38%,rgba(14,14,14,.92) 100%)}
+.work .idx{position:absolute;z-index:2;top:18px;left:18px;background:var(--white);color:var(--ink);font-size:.66rem;font-weight:800;letter-spacing:.2em;padding:8px 14px;border-radius:999px}
+.work .body{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:28px}
+.work .tag{font-size:.62rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#cfcfcf}
+.work h3{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.1}
+.work p{color:#bdbdbd;font-size:.92rem;max-height:0;opacity:0;overflow:hidden;transition:max-height .6s var(--ease),opacity .5s}
+.work:hover p,.work:focus-within p{max-height:120px;opacity:1}
+@media (hover:none){.work p{max-height:none;opacity:1}}
+.brands{display:flex;flex-wrap:wrap;gap:14px 44px;align-items:baseline;margin-top:54px;padding-top:32px;border-top:1px solid #262626}
+.brands span{font-size:.66rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.brands b{font-size:clamp(1.15rem,2.4vw,1.6rem);font-weight:800;letter-spacing:-.02em;color:#555;transition:color .3s}
+.brands b:hover{color:var(--white)}
+.brands b.more{font-weight:300;color:#777}
+
+/* serviços */
+.svc{background:var(--ink2)}
+.acc{margin-top:54px;border-top:1px solid #2a2a2a}
+.acc-item{border-bottom:1px solid #2a2a2a}
+.acc-head{width:100%;display:grid;grid-template-columns:70px 1fr auto auto;gap:22px;align-items:center;text-align:left;padding:30px 8px}
+.acc-num{font-weight:300;font-size:1.2rem;color:#666}
+.acc-head h3{font-size:clamp(1.5rem,3.6vw,2.5rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;transition:transform .45s var(--ease)}
+.acc-head:hover h3{transform:translateX(12px)}
+.acc-tag{font-size:.62rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--mute);text-align:right}
+.acc-icon{width:46px;height:46px;border:1px solid #444;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:300;
+  transition:transform .5s var(--ease),background .3s,color .3s}
+.acc-item.open .acc-icon{transform:rotate(135deg);background:var(--white);color:var(--ink);border-color:var(--white)}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.acc-item.open .acc-body{grid-template-rows:1fr}
+.acc-inner{overflow:hidden}
+.acc-content{display:grid;grid-template-columns:1fr 1fr;gap:36px;padding:2px 8px 40px 92px}
+.acc-content p{color:var(--mute);font-size:1.03rem;max-width:480px}
+.acc-content ul{list-style:none;display:grid;gap:12px;align-content:start}
+.acc-content li{padding-left:28px;position:relative;font-weight:500}
+.acc-content li::before{content:"";position:absolute;left:0;top:.6em;width:14px;height:3px;background:var(--white)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:50px}
+.chip{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:13px 22px;border:1px solid #333;border-radius:999px;
+  transition:transform .35s var(--ease),background .3s,color .3s}
+.chip:hover{transform:translateY(-4px);background:var(--white);color:var(--ink)}
+.process{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:80px}
+.step{background:var(--ink3);border:1px solid #2a2a2a;border-radius:22px;padding:28px;transition:transform .4s var(--ease),border-color .3s}
+.step:hover{transform:translateY(-6px);border-color:#555}
+.step b{font-size:3rem;font-weight:200;letter-spacing:-.04em;line-height:1;color:#555;display:block}
+.step h4{font-size:.74rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;margin:16px 0 8px}
+.step p{color:var(--mute);font-size:.93rem}
+
+/* investimento */
+.invest{background:var(--paper);color:var(--grafite)}
+.invest .eyebrow{color:var(--cinza)}
+.invest h2.title .thin{color:#a0a09a}
+.invest .lead{color:#5c5c58}
+.builder{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(36px,6vw,80px);margin-top:56px;align-items:start}
+.step-label{display:flex;align-items:center;gap:14px;font-size:.68rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--cinza);margin-bottom:18px}
+.step-label i{font-style:normal;width:30px;height:30px;border:1px solid #bbb;border-radius:50%;display:grid;place-items:center;font-size:.78rem;letter-spacing:0;color:var(--grafite);transition:.3s}
+.step-label.done i{background:var(--grafite);color:var(--white);border-color:var(--grafite)}
+.opts{display:grid;gap:12px;margin-bottom:44px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:18px;text-align:left;background:var(--white);border:1px solid var(--line);
+  border-radius:18px;padding:24px 26px;transition:transform .4s var(--ease),background .3s,color .3s,border-color .3s}
+.opt:hover{transform:translateX(8px);border-color:var(--grafite)}
+.opt b{display:block;font-size:1.2rem;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.opt small{color:var(--cinza);font-size:.9rem}
+.opt.on{background:var(--grafite);color:var(--white);border-color:var(--grafite)}
+.opt.on small{color:#b5b5b5}
+.hours{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:44px}
+.hours button{background:var(--white);border:1px solid var(--line);border-radius:999px;padding:14px 24px;font-size:.86rem;font-weight:600;
+  transition:transform .3s var(--ease),background .3s,color .3s,border-color .3s}
+.hours button:hover{transform:translateY(-3px);border-color:var(--grafite)}
+.hours button.on{background:var(--grafite);color:var(--white);border-color:var(--grafite)}
+.hours-empty{color:var(--cinza);font-size:.95rem;border:1px dashed #c4c4be;border-radius:18px;padding:24px 26px;margin-bottom:44px}
+.result{background:var(--ink);color:var(--white);border-radius:28px;padding:clamp(30px,4vw,44px);position:sticky;top:110px;overflow:hidden}
+.result::before{content:"";position:absolute;width:320px;height:320px;right:-120px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+.result .tag{font-size:.64rem;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--mute)}
+.result h3{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px;line-height:1.2}
+.result .detail{color:var(--mute);font-size:.96rem}
+.result-price{min-height:104px;display:flex;align-items:center;margin:18px 0 6px}
+.result-price .wait{color:#666;font-size:1.02rem;max-width:300px;line-height:1.5}
+.price{font-size:clamp(3rem,6.5vw,4.4rem);font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums;display:none}
+.price small{font-size:1.2rem;font-weight:500;color:var(--mute);letter-spacing:0}
+.result.revealed .price{display:block;animation:priceIn .7s var(--ease) both}
+.result.revealed .wait{display:none}
+@keyframes priceIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+.result .btn{width:100%;margin-top:24px;opacity:.35;pointer-events:none}
+.result.revealed .btn{opacity:1;pointer-events:auto}
+.result .note{color:#666;font-size:.84rem;margin-top:20px;line-height:1.55}
+
+/* contato */
+.contact{background:var(--ink);overflow:hidden;padding-bottom:0}
+.contact h2{font-weight:800;letter-spacing:-.045em;line-height:.92;font-size:clamp(3.6rem,12vw,10rem);margin:24px 0 28px}
+.contact h2 .thin{font-weight:300;color:#bdbdbd}
+.contact h2 .outline{color:transparent;-webkit-text-stroke:2px var(--white)}
+.contact p.lead{margin-bottom:38px}
+.contact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:76px}
+.c-card{display:block;background:var(--ink3);border:1px solid #2a2a2a;border-radius:20px;padding:26px;transition:transform .45s var(--ease),background .35s,color .35s}
+.c-card:hover{transform:translateY(-8px);background:var(--white);color:var(--ink)}
+.c-card span{display:block;font-size:.6rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.c-card:hover span{color:var(--cinza)}
+.c-card b{font-size:1.02rem;font-weight:700;word-break:break-word}
+.giant{margin-top:90px;line-height:0;color:#1b1b1b}
+.giant svg{width:100%;height:auto;transform:translateY(12%)}
+footer{background:var(--ink);border-top:1px solid #222;padding:36px 0 44px;color:var(--mute);font-size:.9rem}
+.foot{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
+.foot .brand{color:var(--white)}
+
+/* whatsapp float */
+.wa{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;align-items:center;gap:10px;background:var(--white);color:var(--ink);
+  height:54px;padding:0 22px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  box-shadow:0 16px 40px rgba(0,0,0,.4);transition:transform .35s var(--ease)}
+.wa:hover{transform:translateY(-4px)}
+.wa i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+
+@media (max-width:980px){
+  .links{display:none}
+  .hero-grid,.hist-grid,.builder{grid-template-columns:1fr}
+  .hero-logo{max-width:300px;order:-1;margin:0 auto -20px}
+  .side,.result{position:static}
+  .works-grid{grid-template-columns:1fr;max-width:520px}
+  .timeline,.process{grid-template-columns:repeat(2,1fr)}
+  .acc-content{grid-template-columns:1fr;padding-left:8px;gap:22px}
+  .acc-tag{display:none}
+  .acc-head{grid-template-columns:44px 1fr auto}
+  .contact-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  nav .btn{padding:0 16px;font-size:.66rem}
+  .brand b{font-size:.92rem}
+  .timeline,.process,.contact-grid{grid-template-columns:1fr}
+  .cities{grid-template-columns:1fr}
+  .hero{padding-top:120px}
+  .scroll-hint{display:none}
+  .wa span{display:none}.wa{padding:0 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .rv,.w{opacity:1!important;filter:none!important;transform:none!important}
+  #intro{display:none}
+  .hero-logo svg rect{opacity:1}
+}
+
+/* vídeos — cartas em leque */
+.reels{background:var(--paper);color:var(--grafite);overflow:hidden;padding-bottom:clamp(70px,9vw,120px)}
+.reels .eyebrow{color:var(--cinza)}
+.reels.dark{background:var(--ink);color:var(--white)}
+.reels.dark .eyebrow,.reels.dark .deck-cap span,.reels.dark .deck-cap em,.reels.dark .deck-ig small{color:var(--mute)}
+.reels.dark .deck-ig{border-color:#2a2a2a}
+.reels.dark .card{box-shadow:0 30px 60px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
+.deck.solo .deck-stage{height:calc(var(--w)*1.78 + 30px);--w:clamp(190px,56vw,340px)}
+.reels-title{text-align:center;line-height:.92;margin:26px 0 0;font-weight:800;letter-spacing:-.04em;font-size:clamp(3rem,10.5vw,8.4rem);text-transform:uppercase}
+.reels-title .sans{display:block}
+.reels-title .serif{display:block;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;letter-spacing:-.03em;text-transform:uppercase;font-size:.86em}
+.deck{margin-top:clamp(20px,4vw,50px)}
+.deck-stage{position:relative;--w:clamp(165px,46vw,300px);height:calc(var(--w)*1.78 + 90px)}
+.card{position:absolute;left:50%;top:0;width:var(--w);aspect-ratio:9/16;margin-left:calc(var(--w)/-2);border-radius:22px;overflow:hidden;background:#0e0e0e;cursor:pointer;
+  box-shadow:0 30px 60px -10px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.18);transform-origin:50% 100%;
+  transform:translate(0,var(--rise,110%)) scale(.7) rotate(0);opacity:0;filter:blur(14px);
+  transition:transform 1.15s var(--ease),opacity .8s var(--ease),filter 1s var(--ease);transition-delay:var(--d,0s);will-change:transform}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0e0e0e}
+.card::after{content:"";position:absolute;inset:0;background:#0e0e0e;opacity:var(--dim,0);transition:opacity .6s;pointer-events:none}
+.card .pl{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(244,244,242,.92);transition:opacity .3s,transform .3s;z-index:2}
+.card .pl::before{content:"";position:absolute;left:25px;top:19px;border-left:19px solid #0e0e0e;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.card.playing .pl{opacity:0;transform:scale(.7)}
+.deck.in .card{opacity:1;filter:blur(0);transform:translate(var(--x),var(--y)) scale(var(--s)) rotate(var(--r))}
+.deck-cap{text-align:center;margin-top:30px;min-height:96px}
+.deck-cap span{display:block;font-size:.66rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--cinza)}
+.deck-cap b{display:block;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:800;letter-spacing:-.02em;margin-top:8px;line-height:1.2}
+.deck-cap em{display:block;font-style:normal;color:var(--cinza);font-size:.84rem;margin-top:8px}
+.deck-ig{display:block;text-align:center;margin-top:34px;padding-top:26px;border-top:1px solid #cfcfca;max-width:420px;margin-left:auto;margin-right:auto}
+.deck-ig span{display:block;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.82rem}
+.deck-ig small{display:block;margin-top:6px;font-size:.7rem;letter-spacing:.3em;color:var(--cinza);font-weight:700;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.card{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><svg class="logo" viewBox="0 0 220 120"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg></div>
+<div id="progress"></div>
+
+<nav id="nav">
+  <a class="brand" href="#inicio" aria-label="HS Mídia — início">
+    <svg class="logo" viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg>
+    <b>HS <span>MÍDIA</span></b>
+  </a>
+  <div class="links"><a href="#historia">História</a><a href="#trabalhos">Trabalhos</a><a href="#videos">Vídeos</a><a href="#bastidores">Bastidores</a><a href="#servicos">Serviços</a><a href="#investimento">Pacotes</a><a href="#contato">Contato</a></div>
+  <a class="btn btn-white btn-sm" href="https://wa.me/5531994620129?text=Ol%C3%A1%2C%20Isaque!%20Vim%20pelo%20site%20da%20HS%20M%C3%ADdia%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Fale comigo</a>
+</nav>
+
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow rv">Isaque Henrique · Videomaker &amp; Storymaker</p>
+        <h1 class="rv d1">Tenho 13 anos.<br><span class="thin">Já rodei o Brasil</span><br>a <span class="outline">trabalho.</span></h1>
+        <p class="sub rv d2">São Paulo, Salvador e Fortaleza — registrando marcas, eventos e momentos para <strong>reviver de novo</strong>. Blocada, neutra e imponente: essa é a HS Mídia.</p>
+        <div class="cta rv d3">
+          <a class="btn btn-white" href="#trabalhos">Ver trabalhos ↓</a>
+          <a class="btn btn-ghost" href="https://wa.me/5531994620129?text=Ol%C3%A1%2C%20Isaque!%20Vim%20pelo%20site%20da%20HS%20M%C3%ADdia%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento</a>
+        </div>
+      </div>
+      <div class="hero-logo" aria-hidden="true">
+        <div class="ring"></div><div class="ring r2"></div>
+        <svg class="logo" viewBox="0 0 220 120"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg>
+      </div>
+    </div>
+    <div class="meta rv d3">
+      <span><b>Belo Horizonte</b> · MG e região</span>
+      <span>Instagram <b>@hsmiidia</b></span>
+      <span>Esse é só o começo</span>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="mq" id="mq1"></div></div>
+
+<section class="hist" id="historia">
+  <div class="wrap">
+    <p class="eyebrow rv">01 · Minha história</p>
+    <h2 class="title rv">Começamos pequenos,<br><span class="thin">mas sempre pensamos grande.</span></h2>
+    <div class="hist-grid">
+      <div class="hist-copy">
+        <p class="rv">Meu nome é <strong>Isaque Henrique</strong>, tenho <strong>13 anos</strong> e sou videomaker e storymaker. Minha trajetória no audiovisual começou há cerca de <strong>3 a 4 anos</strong>, quando descobri minha paixão por vídeos, criação e comunicação visual.</p>
+        <p class="rv">Desde então, venho desenvolvendo minhas habilidades e transformando essa paixão em trabalho — buscando evoluir constantemente e entregar produções cada vez mais profissionais.</p>
+        <p class="rv">Ao longo do caminho, já trabalhei com grandes marcas do segmento de cosméticos, como <strong>Braux Profissional</strong> e <strong>Santini Professionale</strong>, além de profissionais da beleza como <strong>Aline Willer</strong> e outros parceiros.</p>
+        <blockquote class="quote rv">“Meu trabalho é registrar momentos, contar histórias e apresentar marcas — com identidade, qualidade e propósito.”</blockquote>
+        <p class="rv">Aqui compartilho meu trabalho, minha evolução e tudo o que estou construindo. Tenho muita vontade de crescer, aprender e levar cada vez mais qualidade para os projetos. <strong>Esse é só o começo da nossa história.</strong></p>
+        <div class="stats">
+          <div class="stat rv"><b><span data-count="13">0</span></b><span>Anos de idade</span></div>
+          <div class="stat rv d1"><b><span data-count="3">0</span></b><span>Estados a trabalho</span></div>
+          <div class="stat rv d2"><b>3–4</b><span>Anos de trajetória</span></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card-logo rv">
+          <svg class="logo" viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg>
+          <p class="cap">HS Mídia · Símbolo</p>
+        </div>
+        <div class="cities">
+          <div class="city rv"><b>São Paulo</b><span>SP · a trabalho</span></div>
+          <div class="city rv d1"><b>Salvador</b><span>BA · a trabalho</span></div>
+          <div class="city rv d2"><b>Fortaleza</b><span>CE · a trabalho</span></div>
+        </div>
+        <div class="card-logo dark rv d1">
+          <svg class="logo" viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg>
+          <p class="cap">Versão negativa · fundo escuro</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl rv"><span class="when">Há 3–4 anos</span><span class="n">01</span><h3>A paixão por vídeos</h3><p>Descobri o audiovisual e a comunicação visual — e comecei a estudar, gravar e editar sem parar.</p></div>
+      <div class="tl rv d1"><span class="when">Na estrada</span><span class="n">02</span><h3>SP, Salvador e Fortaleza</h3><p>A trabalho pela Santini Professionale e outros parceiros, produzi conteúdo em São Paulo, Salvador e Fortaleza, vivenciando diferentes tipos de produções e eventos.</p></div>
+      <div class="tl rv d2"><span class="when">Dez · 2025</span><span class="n">03</span><h3>Formação na Escola Zion</h3><p>Entrei para a Escola Zion, na Avenida do Contorno, em Belo Horizonte — cursos de edição, design gráfico e outras matérias que vão fazer diferença no futuro.</p></div>
+      <div class="tl rv d3"><span class="when">Hoje</span><span class="n">04</span><h3>HS Mídia</h3><p>Vídeos profissionais, reels e stories, cobertura completa de eventos e conteúdo para empresas — de Belo Horizonte para o Brasil.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="works" id="trabalhos">
+  <div class="wrap">
+    <p class="eyebrow rv">02 · Portfólio</p>
+    <h2 class="title rv">Trabalhos<br><span class="thin">recentes.</span></h2>
+    <p class="lead rv">Marcas de cosméticos e profissionais da beleza que confiaram o registro dos seus momentos à HS Mídia.</p>
+    <div class="works-grid">
+      <article class="work rv" tabindex="0">
+        <img src="/assets/work-santini-beauty-fair-2026.jpg" alt="Equipe do Grupo Santini no estande da Santini Beauty Fair 2026" loading="lazy">
+        <span class="idx">01</span>
+        <div class="body"><span class="tag">Santini Beauty Fair · 2026</span><h3>Santini Beauty Fair 2026</h3><p>Cobertura da equipe e do estande da marca na feira de beleza.</p></div>
+      </article>
+      <article class="work rv d1" tabindex="0">
+        <img src="/assets/work-braux.jpg" alt="Equipe segurando produtos Braux Professional diante do banner da marca" loading="lazy">
+        <span class="idx">02</span>
+        <div class="body"><span class="tag">Braux Professional</span><h3>Braux</h3><p>Registro da equipe com os produtos da marca.</p></div>
+      </article>
+      <article class="work rv d2" tabindex="0">
+        <img src="/assets/work-aline-willer.jpg" alt="Turma de Aline Willer com certificados no Instituto Beleza Plena" loading="lazy">
+        <span class="idx">03</span>
+        <div class="body"><span class="tag">Curso · BH – MG</span><h3>Aline Willer · Beleza Plena</h3><p>Cobertura de formação, do bastidor à entrega dos certificados.</p></div>
+      </article>
+      <article class="work rv d3" tabindex="0">
+        <img src="/assets/work-vagner-vults.jpg" alt="Vagner Vults com headset, de camisa Duo VIT / Grupo Santini, em feira" loading="lazy">
+        <span class="idx">04</span>
+        <div class="body"><span class="tag">Grupo Santini · Feira</span><h3>Vagner Vults</h3><p>Bastidores e registro do profissional durante o evento.</p></div>
+      </article>
+    </div>
+    <div class="brands rv"><span>Já trabalhei com</span><b>Santini Professionale</b><b>Jaqueline Brito</b><b class="more">e vários outros profissionais</b></div>
+  </div>
+</section>
+
+<section class="reels" id="videos">
+<div class="wrap">
+<p class="eyebrow rv">03 · Em ação</p>
+<h2 class="reels-title rv"><span class="sans">Vídeos</span><span class="serif">produzidos</span></h2>
+<div class="deck solo">
+<div class="deck-stage">
+<article class="card" data-t="Vídeo editado · 1:06" data-h="Dicas de corte para cada formato de rosto"><video playsinline preload="none" poster="videos/video-editado.jpg" src="videos/video-editado.mp4"></video><i class="pl"></i></article>
+</div>
+<div class="deck-cap"><span></span><b></b><em>Toque para assistir</em></div>
+</div>
+</div>
+</section>
+<section class="reels dark" id="bastidores">
+<div class="wrap">
+<p class="eyebrow rv">04 · Bastidores</p>
+<h2 class="reels-title rv"><span class="sans">Bastidores</span><span class="serif">em ação</span></h2>
+<div class="deck">
+<div class="deck-stage">
+<article class="card" data-t="Bastidor · Evento" data-h="No gimbal"><video playsinline preload="none" loop poster="videos/bastidor-gimbal.jpg" src="videos/bastidor-gimbal.mp4"></video><i class="pl"></i></article>
+<article class="card" data-t="Bastidor · Stories" data-h="Mais bastidores"><video playsinline preload="none" loop poster="videos/bastidor-edicao-2.jpg" src="videos/bastidor-edicao.mp4#t=25"></video><i class="pl"></i></article>
+<article class="card" data-t="Bastidor · Captação" data-h="Gravando em tempo real"><video playsinline preload="none" loop poster="videos/bastidor-gravando.jpg" src="videos/bastidor-gravando.mp4"></video><i class="pl"></i></article>
+<article class="card" data-t="Bastidor · Stories" data-h="Postando na hora"><video playsinline preload="none" loop poster="videos/bastidor-edicao.jpg" src="videos/bastidor-edicao.mp4"></video><i class="pl"></i></article>
+<article class="card" data-t="Bastidor · Captação" data-h="Celular com gaiola e luz"><video playsinline preload="none" loop poster="videos/bastidor-gravando-2.jpg" src="videos/bastidor-gravando.mp4#t=20"></video><i class="pl"></i></article>
+</div>
+<div class="deck-cap"><span></span><b></b><em>Toque numa carta para trazer para a frente e assistir</em></div>
+</div>
+<a class="deck-ig rv" href="https://instagram.com/hsmiidia" target="_blank" rel="noopener"><span>Siga a HS Mídia no Instagram</span><small>@hsmiidia</small></a>
+</div>
+</section>
+<section class="svc" id="servicos">
+  <div class="wrap">
+    <p class="eyebrow rv">05 · Serviços</p>
+    <h2 class="title rv">Eu registro<br><span class="thin">o seu momento.</span></h2>
+    <p class="lead rv">Do story em tempo real ao vídeo completo do evento: você vive o momento, eu garanto que ele possa ser revivido. Toque em cada serviço para abrir.</p>
+    <div class="acc" id="acc">
+      <div class="acc-item rv"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-num">01</span><h3>Cobertura Real Time</h3><span class="acc-tag">Storymaker · Tempo real</span><span class="acc-icon">+</span></button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-content"><p>Enquanto você organiza o evento, eu atualizo seus Stories em tempo real, mostrando tudo o que está acontecendo para o seu público acompanhar de perto.</p><ul><li>Cortes de bastidores e do evento, na hora</li><li>Vídeo final com os melhores momentos</li><li>Takes e vídeos de pronta entrega</li></ul></div></div></div></div>
+      <div class="acc-item rv"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-num">02</span><h3>Cobertura de Evento</h3><span class="acc-tag">Videomaker · Evento ou cerimônia</span><span class="acc-icon">+</span></button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-content"><p>Registro os principais momentos, detalhes, bastidores e experiências de forma dinâmica e profissional — e transformo tudo em um vídeo completo e envolvente.</p><ul><li>Vídeo completo com a energia do evento</li><li>Seleção cuidadosa do material</li><li>Feito para reviver e compartilhar</li></ul></div></div></div></div>
+      <div class="acc-item rv"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-num">03</span><h3>Conteúdo Comercial</h3><span class="acc-tag">Videomaker · Empresas</span><span class="acc-icon">+</span></button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-content"><p>Um vídeo apresentativo para mostrar seu espaço, apresentar seus serviços e transmitir, de forma profissional e envolvente, tudo o que o seu negócio tem a oferecer.</p><ul><li>Seu negócio em foco nas redes sociais</li><li>Reels e stories para o seu perfil</li><li>Identidade e propósito em cada entrega</li></ul></div></div></div></div>
+      <div class="acc-item rv"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-num">04</span><h3>Produção do Vídeo</h3><span class="acc-tag">Do planejamento à edição</span><span class="acc-icon">+</span></button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-content"><p>Cuido de todo o processo para transformar sua ideia em conteúdo: penso como apresentar sua marca, crio, roteirizo, gravo e edito com atenção aos detalhes.</p><ul><li>Conexão real com o seu público</li><li>Presença forte nas redes sociais</li><li>Conteúdo dinâmico e profissional</li></ul></div></div></div></div>
+    </div>
+    <div class="chips rv"><span class="chip">Empresas</span><span class="chip">Casamentos</span><span class="chip">Chá revelação</span><span class="chip">Chá de bebê</span><span class="chip">Festas</span><span class="chip">Cerimônias</span><span class="chip">Conteúdo para Instagram</span></div>
+    <div class="process">
+      <div class="step rv"><b>1</b><h4>Planejamento</h4><p>Desde o primeiro contato, pensamos como apresentar sua marca, produto ou serviço da melhor forma.</p></div>
+      <div class="step rv d1"><b>2</b><h4>Roteiro</h4><p>Criamos e roteirizamos cada conteúdo buscando transmitir a identidade do seu negócio.</p></div>
+      <div class="step rv d2"><b>3</b><h4>Gravação</h4><p>Captação dinâmica dos momentos, detalhes e bastidores — em tempo real, se for storymaker.</p></div>
+      <div class="step rv d3"><b>4</b><h4>Edição final</h4><p>Edição com atenção aos detalhes, para fortalecer sua presença nas redes sociais.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="invest" id="investimento">
+  <div class="wrap">
+    <p class="eyebrow rv">06 · Investimento</p>
+    <h2 class="title rv">Monte o seu pacote<br><span class="thin">e veja o valor.</span></h2>
+    <p class="lead rv">Sem tabela na cara: escolha o serviço, escolha as horas — e o investimento aparece montado para você.</p>
+    <div class="builder">
+      <div>
+        <p class="step-label" id="step1Label"><i>1</i> Escolha o serviço</p>
+        <div class="opts" id="svcOpts" role="group" aria-label="Tipo de serviço">
+          <button type="button" class="opt" data-svc="storymaker"><span><b>Storymaker</b><small>Cobertura em tempo real, stories na hora</small></span><span>→</span></button>
+          <button type="button" class="opt" data-svc="videomaker"><span><b>Videomaker</b><small>Cobertura de evento e conteúdo completo</small></span><span>→</span></button>
+          <button type="button" class="opt" data-svc="captacao"><span><b>Dia de captação</b><small>Captação de conteúdo para o seu perfil</small></span><span>→</span></button>
+        </div>
+        <p class="step-label" id="step2Label"><i>2</i> Escolha as horas de cobertura</p>
+        <div class="hours-empty" id="hoursEmpty">Primeiro escolha o serviço aqui em cima — as opções de horas aparecem em seguida.</div>
+        <div class="hours" id="hours" aria-label="Horas de cobertura" hidden></div>
+      </div>
+      <aside class="result" id="result" aria-live="polite">
+        <span class="tag">Seu pacote</span>
+        <h3 id="pkgName">Ainda montando…</h3>
+        <p class="detail" id="pkgDetail">Escolha o serviço e as horas para fechar o pacote.</p>
+        <div class="result-price"><p class="wait">O valor aparece aqui, assim que o pacote estiver montado.</p><div class="price"><small>R$</small> <span id="pkgPrice">0,00</span></div></div>
+        <a class="btn btn-white" id="pkgCta" href="#" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+        <p class="note">Transporte e alimentação não inclusos, sendo eles à parte, por conta do contratante.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="mq" id="mq2"></div></div>
+
+<section class="contact" id="contato">
+  <div class="wrap">
+    <p class="eyebrow rv">07 · Contato</p>
+    <h2 class="rv">Fale<br><span class="thin">comigo<span class="outline">.</span></span></h2>
+    <p class="lead rv">Agora que você já conhece nossa história, já pode nos contatar. Belo Horizonte e região — e o Brasil inteiro, quando o trabalho chama.</p>
+    <div class="cta rv">
+      <a class="btn btn-white" href="https://wa.me/5531994620129?text=Ol%C3%A1%2C%20Isaque!%20Vim%20pelo%20site%20da%20HS%20M%C3%ADdia%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">WhatsApp · (31) 99462-0129</a>
+      <a class="btn btn-ghost" href="https://instagram.com/hsmiidia" target="_blank" rel="noopener">Instagram · @hsmiidia</a>
+    </div>
+    <div class="contact-grid">
+      <a class="c-card rv" href="https://wa.me/5531994620129" target="_blank" rel="noopener"><span>Telefone / WhatsApp</span><b>(31) 99462-0129</b></a>
+      <a class="c-card rv d1" href="https://instagram.com/hsmiidia" target="_blank" rel="noopener"><span>Instagram</span><b>@hsmiidia</b></a>
+      <a class="c-card rv d2" href="mailto:hsmidiaa@hotmail.com"><span>E-mail</span><b>hsmidiaa@hotmail.com</b></a>
+      <a class="c-card rv d3" href="https://bio.site/hsmidia" target="_blank" rel="noopener"><span>Site / Biografia</span><b>bio.site/hsmidia</b></a>
+    </div>
+    <div class="giant" aria-hidden="true"><svg class="logo" viewBox="0 0 220 120" preserveAspectRatio="xMidYMax meet"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#inicio"><svg class="logo" viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg><b>HS <span>MÍDIA</span></b></a>
+    <span>Isaque Henrique · 13 anos · Belo Horizonte – MG e região</span>
+    <span>Esse é só o começo da nossa história.</span>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/5531994620129?text=Ol%C3%A1%2C%20Isaque!%20Vim%20pelo%20site%20da%20HS%20M%C3%ADdia%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><i></i><span>WhatsApp</span></a>
+
+<script>
+(function(){
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* marquees */
+  function mq(id, txt){
+    var el = document.getElementById(id), s = txt.map(function(t){return "<span>"+t+"<i>◆</i></span>"}).join("");
+    el.innerHTML = s + s + s + s;
+  }
+  mq("mq1",["Videomaker","Storymaker","Reels &amp; Stories","Eventos","Empresas","Casamentos","Cerimônias","Conteúdo para Instagram"]);
+  mq("mq2",["São Paulo – SP","Salvador – BA","Fortaleza – CE","Belo Horizonte – MG","@hsmiidia","Esse é só o começo"]);
+
+  /* títulos palavra por palavra */
+  function split(node, c){
+    Array.prototype.slice.call(node.childNodes).forEach(function(n){
+      if(n.nodeType===3){
+        var f = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function(t){
+          if(!t) return;
+          if(/^\s+$/.test(t)){ f.appendChild(document.createTextNode(" ")); return; }
+          var w = document.createElement("span"); w.className="w"; w.style.setProperty("--i", c.i++); w.textContent=t; f.appendChild(w);
+        });
+        n.parentNode.replaceChild(f,n);
+      } else if(n.nodeType===1 && n.tagName!=="BR"){ split(n,c); }
+    });
+  }
+  document.querySelectorAll("h2.title, .hero h1").forEach(function(h){ split(h,{i:0}); });
+
+  /* reveal */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} });
+  },{threshold:.08, rootMargin:"0px 0px 40px 0px"});
+  var heroEls = document.querySelectorAll(".hero .rv");
+  document.querySelectorAll(".rv:not(.in)").forEach(function(el){ if(!el.closest(".hero")) io.observe(el); });
+
+  /* abertura: logo sai do desfoque e "entra" na tela */
+  var root = document.documentElement, intro = document.getElementById("intro"), done = false;
+  function showHero(){ heroEls.forEach(function(el){ el.classList.add("in"); }); }
+  function finish(){
+    if(done) return; done = true;
+    root.classList.remove("loading");
+    intro.classList.add("go");
+    try{ sessionStorage.setItem("hs-intro","1"); }catch(e){}
+    setTimeout(showHero, 450);
+  }
+  if(root.classList.contains("loading")){
+    setTimeout(finish, 2000);
+    intro.addEventListener("click", finish);
+  } else { intro.style.display="none"; showHero(); }
+
+  /* cartas em leque */
+  document.querySelectorAll(".deck").forEach(function(deck){
+    var cards = Array.prototype.slice.call(deck.querySelectorAll(".card"));
+    var n = cards.length, rank = cards.map(function(_,i){ return i-Math.floor(n/2); });
+    var capT = deck.querySelector(".deck-cap span"), capH = deck.querySelector(".deck-cap b");
+    function place(){
+      cards.forEach(function(c,i){
+        var r = rank[i], a = Math.abs(r), W = c.offsetWidth;
+        c.style.setProperty("--x", (r*W*.56)+"px");
+        c.style.setProperty("--y", (a*a*14 + (a?10:0))+"px");
+        c.style.setProperty("--r", (r*9)+"deg");
+        c.style.setProperty("--s", (1-a*.07));
+        c.style.setProperty("--dim", a? (.12+a*.1):0);
+        c.style.zIndex = 10-a*2 - (r>0?1:0);
+        c.style.setProperty("--d", deck.classList.contains("in") && !deck.dataset.done ? (a===0?"0s":(.35+a*.12)+"s") : "0s");
+      });
+    }
+    function front(){ return cards[rank.indexOf(0)]; }
+    function setCap(){ var f = front(); capT.textContent = f.dataset.t; capH.textContent = f.dataset.h; }
+    function stopAll(except){ cards.forEach(function(c){ if(c!==except){ c.querySelector("video").pause(); c.classList.remove("playing"); } }); }
+    function play(c){ var v=c.querySelector("video"); v.muted=false; v.play().then(function(){ c.classList.add("playing"); }).catch(function(){}); }
+    cards.forEach(function(c,i){
+      var v = c.querySelector("video");
+      c.addEventListener("click", function(){
+        if(rank[i]!==0){
+          var j = rank.indexOf(0), t = rank[i]; rank[i]=0; rank[j]=t;
+          deck.dataset.done = "1"; stopAll(null); place(); setCap(); play(c);
+        } else if(v.paused){ stopAll(c); play(c); }
+        else { v.pause(); c.classList.remove("playing"); }
+      });
+      v.addEventListener("ended", function(){ c.classList.remove("playing"); });
+    });
+    place(); setCap();
+    addEventListener("resize", place);
+    var dio = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ place(); deck.classList.add("in"); setTimeout(function(){ deck.dataset.done="1"; place(); },2200); dio.disconnect(); } });
+    },{threshold:.25});
+    dio.observe(deck);
+  });
+
+  /* counters */
+  var cio = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return; cio.unobserve(e.target);
+      var t = +e.target.dataset.count, s = null;
+      if(reduced){ e.target.textContent = t; return; }
+      (function f(ts){ if(!s) s = ts; var p = Math.min((ts-s)/1200,1);
+        e.target.textContent = Math.round(t*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(f); })(performance.now());
+    });
+  },{threshold:.6});
+  document.querySelectorAll("[data-count]").forEach(function(el){ cio.observe(el); });
+
+  /* scroll */
+  var nav = document.getElementById("nav"), pr = document.getElementById("progress");
+  function sc(){
+    var y = scrollY, m = document.documentElement.scrollHeight - innerHeight;
+    pr.style.transform = "scaleX(" + (m>0 ? y/m : 0) + ")";
+    nav.classList.toggle("scrolled", y > 30);
+  }
+  addEventListener("scroll", sc, {passive:true}); sc();
+
+  /* accordion */
+  var items = document.querySelectorAll(".acc-item");
+  items.forEach(function(it){
+    var h = it.querySelector(".acc-head");
+    h.addEventListener("click", function(){
+      var open = it.classList.contains("open");
+      items.forEach(function(i){ i.classList.remove("open"); i.querySelector(".acc-head").setAttribute("aria-expanded","false"); });
+      if(!open){ it.classList.add("open"); h.setAttribute("aria-expanded","true"); }
+    });
+  });
+  items[0].querySelector(".acc-head").click();
+
+  /* package builder */
+  var DATA = {
+    storymaker:{name:"Storymaker — pacote completo",detail:"Cobertura em tempo real",
+      opts:[["1 hora",129.90],["2 horas",179.90],["3 horas",239.90],["4 horas",299.90],["5 horas",359.90],["6 horas",419.90],["7 horas",469.90],["8 horas",499.90],["9 horas",519.90]]},
+    videomaker:{name:"Videomaker — pacote completo",detail:"Cobertura de evento / conteúdo",
+      opts:[["1 hora",119.90],["2 horas",169.90],["3 horas",219.90],["4 horas",269.90],["5 horas",319.90],["6 horas",369.90],["7 horas",419.90],["8 horas",449.90],["9 horas",499.90]]},
+    captacao:{name:"Dia de captação",detail:"Captação de conteúdo",
+      opts:[["1 a 2 horas",99.90],["3 a 5 horas",139.90],["Até 7 horas",149.90]]}
+  };
+  var svc=null, idx=null;
+  var $=function(i){return document.getElementById(i)};
+  var hoursEl=$("hours"), emptyEl=$("hoursEmpty"), result=$("result"), nameEl=$("pkgName"), detailEl=$("pkgDetail"),
+      priceEl=$("pkgPrice"), cta=$("pkgCta"), s1=$("step1Label"), s2=$("step2Label");
+  function fmt(v){ return v.toFixed(2).replace(".",","); }
+  function count(to){
+    if(reduced){ priceEl.textContent = fmt(to); return; }
+    var from = parseFloat(priceEl.textContent.replace(",",".")) || 0, s = null;
+    (function f(ts){ if(!s) s = ts; var p = Math.min((ts-s)/750,1), e = 1-Math.pow(1-p,3);
+      priceEl.textContent = fmt(from+(to-from)*e); if(p<1) requestAnimationFrame(f); })(performance.now());
+  }
+  function render(){
+    s1.classList.toggle("done", !!svc); s2.classList.toggle("done", idx!==null);
+    if(svc){
+      var d = DATA[svc]; nameEl.textContent = d.name; emptyEl.hidden = true; hoursEl.hidden = false; hoursEl.innerHTML = "";
+      d.opts.forEach(function(o,i){
+        var b = document.createElement("button"); b.type = "button"; b.textContent = o[0];
+        if(i===idx) b.className = "on"; b.setAttribute("aria-pressed", i===idx);
+        b.onclick = function(){ idx = i; render(); };
+        hoursEl.appendChild(b);
+      });
+    }
+    if(svc && idx!==null){
+      var d2 = DATA[svc], c = d2.opts[idx];
+      detailEl.textContent = d2.detail + " · " + c[0].toLowerCase() + " de cobertura";
+      var was = result.classList.contains("revealed"); result.classList.add("revealed");
+      if(!was) priceEl.textContent = "0,00";
+      count(c[1]);
+      cta.href = "https://wa.me/5531994620129?text=" + encodeURIComponent("Olá, Isaque! Vim pelo site da HS Mídia e montei meu pacote: " + d2.name + ", " + c[0].toLowerCase() + " — R$ " + fmt(c[1]) + ". Quero fechar!");
+    } else {
+      result.classList.remove("revealed");
+      detailEl.textContent = svc ? "Agora escolha as horas de cobertura para ver o valor." : "Escolha o serviço e as horas para fechar o pacote.";
+      cta.removeAttribute("href");
+    }
+  }
+  document.querySelectorAll("#svcOpts .opt").forEach(function(btn){
+    btn.onclick = function(){
+      svc = btn.dataset.svc; idx = null;
+      document.querySelectorAll("#svcOpts .opt").forEach(function(b){ b.classList.toggle("on", b===btn); b.setAttribute("aria-pressed", b===btn); });
+      render();
+      if(innerWidth < 981) s2.scrollIntoView({behavior: reduced?"auto":"smooth", block:"center"});
+    };
+  });
+  render();
+})();
+</script>
+</body>
+</html>
