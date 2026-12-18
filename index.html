@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>try{if(!sessionStorage.getItem("hs-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("loading")}catch(e){}</script>
+<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("loading")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0e0e">
@@ -55,12 +55,22 @@ section:not(.keepflat){border-radius:44px 44px 0 0;margin-top:-44px;z-index:1}
 .marquee+section{margin-top:0}
 section+.marquee{position:relative;z-index:0}
 @media(max-width:700px){section:not(.keepflat){border-radius:30px 30px 0 0;margin-top:-30px}.marquee+section{margin-top:0}}
-/* abertura */
-#intro{position:fixed;inset:0;z-index:1000;background:var(--ink);display:grid;place-items:center;overflow:hidden;transition:opacity .8s var(--ease) .15s,visibility 0s linear 1s}
-#intro.go{opacity:0;visibility:hidden}
-#intro svg{width:min(190px,38vw);height:auto;color:var(--white);opacity:0;filter:blur(26px);transform:scale(.9);animation:introIn 1.2s var(--ease) .15s forwards}
-#intro.go svg{animation:none;opacity:0;filter:blur(10px);transform:scale(34);transition:transform 1s cubic-bezier(.7,0,.2,1),filter 1s,opacity .5s .5s}
+/* abertura (estilo Form): logo sai do desfoque, segura, e se aproxima da tela revelando a capa */
+#intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;pointer-events:auto}
+#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 50%,#2c2c2c 0%,#141414 55%,#0b0b0b 100%);transition:opacity .75s ease .05s}
+#intro svg{position:relative;width:min(300px,62vw);height:auto;color:var(--white);opacity:0;filter:blur(28px);transform:scale(.9);animation:introIn 1.15s var(--ease) .2s forwards;will-change:transform,filter}
+#intro.go{pointer-events:none}
+#intro.go::before{opacity:0}
+#intro.go svg{animation:none;opacity:1;filter:blur(0);transform:scale(1);animation:introOut 1.25s cubic-bezier(.6,0,.2,1) forwards}
+#intro.gone{display:none}
 @keyframes introIn{to{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes introOut{0%{opacity:1;filter:blur(0);transform:scale(1)}45%{opacity:1;filter:blur(5px);transform:scale(7)}100%{opacity:0;filter:blur(18px);transform:scale(46)}}
+/* capa: foto em tela cheia que assenta depois da abertura */
+.hero{isolation:isolate;position:relative}
+.hero-bg{position:absolute;inset:0;z-index:-2;background:#0e0e0e url(videos/bastidor-gimbal.jpg) center 22%/cover no-repeat;filter:grayscale(1) contrast(1.08) brightness(.62);transform:scale(1.18);transition:transform 2.6s var(--ease)}
+.hero-bg.in{transform:scale(1)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,14,14,.55) 0%,rgba(14,14,14,.25) 35%,rgba(14,14,14,.88) 100%),radial-gradient(900px 600px at 78% 30%,rgba(255,255,255,.05),transparent 60%)}
+@media(min-width:981px){.hero-bg{filter:grayscale(1) contrast(1.05) brightness(.4);background-position:center 30%}}
 html.loading{overflow:hidden}
 html.loading .hero-logo svg rect{animation-play-state:paused}
 .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
@@ -362,6 +372,7 @@ footer{background:var(--ink);border-top:1px solid #222;padding:36px 0 44px;color
 </nav>
 
 <header class="hero" id="inicio">
+<div class="hero-bg" id="heroBg" aria-hidden="true"></div>
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -619,12 +630,14 @@ footer{background:var(--ink);border-top:1px solid #222;padding:36px 0 44px;color
     root.classList.remove("loading");
     intro.classList.add("go");
     try{ sessionStorage.setItem("hs-intro","1"); }catch(e){}
-    setTimeout(showHero, 450);
+    setTimeout(function(){ var hb=document.getElementById("heroBg"); if(hb) hb.classList.add("in"); }, 100);
+    setTimeout(showHero, 650);
+    setTimeout(function(){ intro.classList.add("gone"); }, 1400);
   }
   if(root.classList.contains("loading")){
-    setTimeout(finish, 2000);
+    setTimeout(finish, 2500);
     intro.addEventListener("click", finish);
-  } else { intro.style.display="none"; showHero(); }
+  } else { intro.style.display="none"; showHero(); var hb0=document.getElementById("heroBg"); if(hb0) hb0.classList.add("in"); }
 
   /* cartas em leque */
   document.querySelectorAll(".deck").forEach(function(deck){
