@@ -90,6 +90,9 @@ html.loading .hero-logo svg rect{animation-play-state:paused}
 
 /* nav */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:110;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;background:#F4F4F2;color:#0e0e0e;font-size:12.5px;font-weight:600;letter-spacing:.01em;text-decoration:none;white-space:nowrap}
+.topbar .dot{width:7px;height:7px;border-radius:50%;background:#1fbf5b;box-shadow:0 0 0 0 rgba(31,191,91,.6);animation:tbp 1.8s infinite}
+@keyframes tbp{70%{box-shadow:0 0 0 8px rgba(31,191,91,0)}100%{box-shadow:0 0 0 0 rgba(31,191,91,0)}}
+#tbt{transition:opacity .35s,filter .35s}#tbt.o{opacity:0;filter:blur(4px)}
 .topbar b{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:420px){.topbar{font-size:11.5px}}
 nav{position:fixed;top:46px;left:50%;transform:translateX(-50%);z-index:100;width:min(1100px,94vw);
@@ -365,7 +368,7 @@ footer{background:var(--ink);border-top:1px solid #222;padding:36px 0 44px;color
 <div id="intro" aria-hidden="true"><svg class="logo" viewBox="0 0 220 120"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg></div>
 <div id="progress"></div>
 
-<a class="topbar" href="https://wa.me/5531994620129?text=Ol%C3%A1%2C%20Isaque!%20Vi%20o%20site%20da%20HS%20M%C3%ADdia%20e%20quero%20um%20site%20igual%20esse." target="_blank" rel="noopener">Quer ter um site igual esse? <b>Me chama →</b></a>
+<a class="topbar" href="https://wa.me/5531994620129?text=Ol%C3%A1%2C%20Isaque!%20Vi%20o%20site%20da%20HS%20M%C3%ADdia%20e%20quero%20um%20site%20igual%20esse." target="_blank" rel="noopener"><i class="dot"></i><span id="tbt">Quer ter um site igual esse?</span> <b>Me chama →</b></a>
 <nav id="nav">
   <a class="brand" href="#inicio" aria-label="HS Mídia — início">
     <svg class="logo" viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg>
@@ -772,6 +775,9 @@ footer{background:var(--ink);border-top:1px solid #222;padding:36px 0 44px;color
   });
   render();
 })();
+(function(){var el=document.getElementById("tbt");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var m=["Quer ter um site igual esse?","Sua marca com cara de profissional.","Seus clientes te achando no Google.","Seu trabalho mostrado do jeito certo."],i=0;
+setInterval(function(){el.classList.add("o");setTimeout(function(){i=(i+1)%m.length;el.textContent=m[i];el.classList.remove("o")},350)},3200)})();
 </script>
 </body>
 </html>
