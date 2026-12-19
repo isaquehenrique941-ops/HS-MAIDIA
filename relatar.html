@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><head><title>Relatar um problema · HS Mídia</title><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
+<div class="top"><a class="b" href="/"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> HS Mídia</a><a class="l" href="/agenda">Agendar</a></div>
+<div class="wrap"><h1>Relatar um <em>problema</em></h1><p class="sub">Algo não funcionou no site ou no app? Conte para a gente. Se quiser resposta, deixe um contato.</p>
+<div class="card"><label>O que aconteceu?</label><textarea id="m" rows="5" maxlength="2000" placeholder="Descreva o problema"></textarea>
+<label>Seu contato (opcional)</label><input id="c" maxlength="120" placeholder="WhatsApp ou e-mail">
+<label>Print (opcional, imagem até 3 MB)</label><input id="f" type="file" accept="image/*" style="padding:10px">
+<div class="err" id="e"></div><div class="row"><button class="btn" id="go">Enviar relato</button></div></div></div>
+<footer class="f"><a href="termos">Termos de uso</a>·<a href="privacidade">Política de privacidade</a><br><br>© 2026 HS Mídia · Belo Horizonte</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/extras.js"></script>
+<script>
+const sb=supabase.createClient("https://ejcbrzutnrhqjptyvttj.supabase.co","sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da");
+const $=i=>document.getElementById(i);
+$("go").onclick=async()=>{const e=$("e");e.style.color="";e.textContent="";const m=$("m").value.trim();
+ if(m.length<5){e.textContent="Descreva o problema (mínimo 5 caracteres).";return}
+ $("go").disabled=true;
+ try{await xReport(sb,e,m,$("c").value.trim(),$("f").files[0]);$("m").value="";$("c").value="";$("f").value="";e.style.color="#7fd4ff";e.textContent="Recebemos seu relato. Obrigado!"}
+ catch(x){e.textContent="Não foi possível enviar: "+x.message}
+ $("go").disabled=false};
+</script></body></html>

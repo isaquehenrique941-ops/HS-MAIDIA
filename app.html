@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><title>HS Mídia · Meu app</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e0e0e"><link rel="manifest" href="/manifest-app.json"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
 <div class="top"><a class="b" href="#"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> Meu app</a><button class="mini hide" id="out">Sair</button></div>
 <div class="wrap" id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script><script src="/extras.js"></script>
 <script>
 const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const ST={pending:"Aguardando pagamento",paid_informed:"Pagamento informado",confirmed:"Confirmado",cancelled:"Cancelado"};
@@ -16,8 +16,9 @@ async function boot(){
  const nb=mk("button","btn ghost","Ativar notificações");nb.style.marginBottom="18px";nb.onclick=async()=>{try{await enablePush(email);nb.textContent="Notificações ativadas ✓";nb.disabled=true}catch(e){alert(e.message)}};
  if(Notification.permission==="granted"){enablePush(email).catch(()=>{});nb.textContent="Notificações ativadas ✓";nb.disabled=true}
  root.append(nb);
- const list=mk("div");root.append(list,mk("a","btn","Novo agendamento"));root.lastChild.href="/agenda";root.lastChild.style.marginTop="14px";
+ const list=mk("div");root.append(list,mk("a","btn","Novo agendamento"));root.lastChild.href="/agenda";root.lastChild.style.marginTop="14px";const rl=mk("a","btn ghost","Relatar um problema");rl.href="/relatar";rl.style.cssText="margin:10px 0 0 10px";root.append(rl);
  async function load(){
+  if([...list.querySelectorAll("video")].some(v=>!v.paused)||list.querySelector("textarea:focus"))return;
   const b=await sb.from("bookings").select("*").order("day",{ascending:false}).order("start_time");
   const t=await sb.from("trips").select("*");const trips=Object.fromEntries((t.data||[]).map(x=>[x.booking_id,x]));
   list.textContent="";
@@ -31,6 +32,9 @@ async function boot(){
     c.append(mk("p",null,"O Isaque está a caminho. Atualizado às "+new Date(tr.updated_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));c.lastChild.style.margin="14px 0 0";
     const f=mk("iframe","map");f.src="https://www.openstreetmap.org/export/embed.html?bbox="+bb+"&layer=mapnik&marker="+tr.lat+"%2C"+tr.lng;c.append(f)}
    else if(tr&&tr.status==="arrived"){c.append(mk("p",null,"O Isaque chegou ao local."));c.lastChild.style.margin="14px 0 0"}
+   const slot=mk("div");c.append(slot);
+   xDeliveryView(sb,x).then(v=>{if(v&&!slot.dataset.d){slot.dataset.d=1;slot.append(v)}}).catch(()=>{});
+   xReview(sb,x).then(v=>{if(v)c.append(v)}).catch(()=>{});
    list.append(c)})}
  load();clearInterval(timer);timer=setInterval(load,8000);
 }

@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><title>HS Mídia · Agenda app</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e0e0e"><link rel="manifest" href="/manifest-agendaappadmin.json"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
 <div class="top"><a class="b" href="#"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> Agenda app</a><button class="mini hide" id="out">Sair</button></div>
 <div class="wrap" id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script><script src="/panel.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script><script src="/panel.js"></script><script src="/extras.js"></script>
 <script>
 const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const ST={pending:"Aguardando",paid_informed:"Pagou (conferir)",confirmed:"Confirmado",cancelled:"Cancelado"};
@@ -24,6 +24,7 @@ async function boot(){
  const info=mk("div","err");info.style.color="#7fd4ff";
  const list=mk("div");root.append(nb,info,list);
  async function load(){
+  if(list.querySelector("input,textarea"))return;
   const {data:b,error}=await sb.from("bookings").select("*").gte("day",today()).neq("status","cancelled").order("day").order("start_time");
   const {data:t}=await sb.from("trips").select("*");const trips=Object.fromEntries((t||[]).map(x=>[x.booking_id,x]));
   list.textContent="";if(error){list.textContent=error.message;return}
@@ -39,7 +40,9 @@ async function boot(){
    if(activeId===x.id||(tr&&tr.status==="enroute"&&!activeId)){const ar=mk("button","btn","Cheguei");ar.onclick=()=>stopTrip(x,true,load);row.append(ar);c.append(mk("p","sub","Compartilhando sua localização com o cliente."));c.lastChild.style.margin="12px 0 0"}
    else if(x.client_email){const en=mk("button","btn ghost","Estou a caminho");en.onclick=()=>startTrip(x,load,info);row.append(en)}
    else c.append(mk("p","sub","Cliente sem e-mail: não vê o mapa no app."));
-   c.append(row);list.append(c)})}
+   const pb=xProofBtn(sb,x);if(pb)row.append(pb);
+   const en2=mk("button","btn ghost","Entregar vídeo");const dl=mk("div");en2.onclick=()=>{if(dl.firstChild){dl.textContent="";return}dl.append(xDeliveryForm(sb,x,()=>{}))};row.append(en2);
+   c.append(row,dl);list.append(c)})}
  load();clearInterval(timer);timer=setInterval(load,15000);
 }
 function startTrip(x,reload,info){

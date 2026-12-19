@@ -12,7 +12,7 @@
 
 <div id="panelbox" class="hide"></div>
 <div id="app" class="hide">
-<div class="tabs"><button class="tab on" data-p="p1">Agendamentos</button><button class="tab" data-p="p2">Configurações</button><button class="tab" data-p="p3">Serviços</button></div>
+<div class="tabs"><button class="tab on" data-p="p1">Agendamentos</button><button class="tab" data-p="p2">Configurações</button><button class="tab" data-p="p3">Serviços</button><button class="tab" data-p="p4">Avaliações</button><button class="tab" data-p="p5">Relatos</button></div>
 
 <div id="p1" class="card"><div class="tabs" id="fl"></div><div style="overflow-x:auto"><table><thead><tr><th>Quando</th><th>Cliente</th><th>Serviço</th><th>Sinal</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div><p class="sub" id="empty" style="margin:14px 0 0"></p></div>
 
@@ -26,9 +26,11 @@
 <label style="margin-top:30px">Bloquear uma data</label><div class="row" style="margin-top:0"><input type="date" id="bd" style="max-width:220px"><button class="btn ghost" id="bb">Bloquear</button></div>
 <div id="bl" style="margin-top:12px"></div></div>
 
+<div id="p4" class="card hide"><div id="rvl"></div></div>
+<div id="p5" class="card hide"><div id="rpl"></div></div>
 <div id="p3" class="card hide"><div style="overflow-x:auto"><table><thead><tr><th>Serviço</th><th>Preço (R$)</th><th>Ativo</th></tr></thead><tbody id="sv3"></tbody></table></div></div>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/panel.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/panel.js"></script><script src="/extras.js"></script>
 <script>
 const sb=supabase.createClient("https://ejcbrzutnrhqjptyvttj.supabase.co","sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da");
 const $=id=>document.getElementById(id);
@@ -47,7 +49,7 @@ function show(v){$("login").classList.toggle("hide",v);$("app").classList.toggle
 $("lgo").onclick=async()=>{$("lerr").textContent="";const r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(r.error){$("lerr").textContent="E-mail ou senha incorretos (ou e-mail ainda não confirmado).";return}boot()};
 $("lsu").onclick=async()=>{$("lerr").textContent="";if($("lp").value.length<8){$("lerr").textContent="Use uma senha de pelo menos 8 caracteres.";return}const r=await sb.auth.signUp({email:$("le").value.trim(),password:$("lp").value,options:{emailRedirectTo:location.href}});$("lerr").textContent=r.error?r.error.message:"Enviamos um e-mail de confirmação. Confirme e depois toque em Entrar."};
 $("out").onclick=async()=>{await sb.auth.signOut();show(false)};
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("on",x===b));["p1","p2","p3"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.p))});
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("on",x===b));["p1","p2","p3","p4","p5"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.p));if(b.dataset.p==="p4")loadRv();if(b.dataset.p==="p5")loadRp()});
 async function load(){const s=await sb.from("settings").select("*").eq("id",1).single();cfg=s.data;fillCfg();loadBk();loadSvc();loadBlk()}
 function fillCfg(){$("pk").value=cfg.pix_key;$("pn").value=cfg.pix_name;$("dp").value=cfg.deposit_percent;$("oh").value=cfg.open_hour;$("ch").value=cfg.close_hour;$("wa").value=cfg.whatsapp;days=[...cfg.days];
  const w=$("dw");w.textContent="";DW.forEach((n,i)=>{const c=mk("button","chip"+(days.includes(i)?" on":""),n);c.onclick=()=>{days=days.includes(i)?days.filter(x=>x!==i):[...days,i];c.classList.toggle("on")};w.append(c)})}
@@ -63,7 +65,26 @@ async function loadBk(){const f=$("fl");f.textContent="";FL.forEach(([k,n])=>{co
   tr.append(mk("td",null,b.service_name+(b.occasion?" · "+b.occasion:"")),mk("td",null,brl(b.deposit)));
   const s=mk("td");s.append(mk("span","st "+b.status,ST[b.status]));tr.append(s);
   const ac=mk("td");[["confirmed","Confirmar"],["cancelled","Cancelar"],["pending","Reabrir"]].forEach(([st,n])=>{if(st===b.status)return;const m=mk("button","mini",n);m.onclick=async()=>{await sb.from("bookings").update({status:st}).eq("id",b.id);loadBk()};ac.append(m)});
-  tr.append(ac);tb.append(tr)})}
+  const pb=xProofBtn(sb,b);if(pb)ac.append(pb);
+  const en=mk("button","mini","Entregar");ac.append(en);
+  tr.append(ac);tb.append(tr);
+  en.onclick=()=>{const nx=tr.nextSibling;if(nx&&nx.dataset&&nx.dataset.dl){nx.remove();return}
+   const r2=mk("tr");r2.dataset.dl=1;const td=mk("td");td.colSpan=6;td.append(xDeliveryForm(sb,b,()=>{}));r2.append(td);tr.after(r2)}})}
+async function loadRv(){const {data,error}=await sb.from("reviews").select("*, bookings(client_name,service_name,day)").order("created_at",{ascending:false});const w=$("rvl");w.textContent="";
+ if(error){w.textContent=error.message;return}if(!data.length)w.append(mk("p","sub","Nenhuma avaliação ainda."));
+ data.forEach(r=>{const d=mk("div");d.style.cssText="padding:12px 0;border-bottom:1px solid #262626";d.append(mk("b",null,(r.bookings?r.bookings.client_name+" · "+r.bookings.service_name:"")+"  "+"★".repeat(r.rating)+"☆".repeat(5-r.rating)));if(r.comment)d.append(mk("div","sub",r.comment));d.lastChild.style.margin="4px 0 0";w.append(d)})}
+const RS=[["novo","Novo"],["em_andamento","Em andamento"],["resolvido","Resolvido"]];
+async function loadRp(){const {data,error}=await sb.from("bug_reports").select("*").order("created_at",{ascending:false});const w=$("rpl");w.textContent="";
+ if(error){w.textContent=error.message;return}if(!data.length)w.append(mk("p","sub","Nenhum relato."));
+ data.forEach(r=>{const d=mk("div");d.style.cssText="padding:14px 0;border-bottom:1px solid #262626";
+  d.append(mk("div","sub",new Date(r.created_at).toLocaleString("pt-BR")+(r.contact?" · "+r.contact:"")));d.lastChild.style.margin="0 0 6px";
+  d.append(mk("div",null,r.message));
+  if(r.photo_path){const m=mk("button","mini","Ver foto");m.style.margin="8px 8px 0 0";m.onclick=async()=>{const u=await xSigned(sb,"relatos",r.photo_path);if(u)window.open(u,"_blank","noopener")};d.append(m)}
+  const row=mk("div","tabs");row.style.marginTop="10px";
+  RS.forEach(([k,n])=>{const c=mk("button","tab"+(r.status===k?" on":""),n);c.onclick=async()=>{await sb.from("bug_reports").update({status:k}).eq("id",r.id);loadRp()};row.append(c)});
+  const del=mk("button","mini","Excluir");del.onclick=async()=>{if(confirm("Excluir relato?")){await sb.from("bug_reports").delete().eq("id",r.id);loadRp()}};row.append(del);
+  const nt=mk("input");nt.placeholder="Anotação interna";nt.value=r.note||"";nt.onchange=()=>sb.from("bug_reports").update({note:nt.value.slice(0,500)}).eq("id",r.id);
+  d.append(row,nt);w.append(d)})}
 async function loadSvc(){const {data}=await sb.from("services").select("*").order("sort");const t=$("sv3");t.textContent="";
  data.forEach(s=>{const tr=mk("tr");tr.append(mk("td",null,s.name));const td=mk("td");const i=mk("input");i.type="number";i.step="0.01";i.value=s.price;i.style.maxWidth="130px";i.onchange=()=>sb.from("services").update({price:+i.value}).eq("id",s.id);td.append(i);
   const ta=mk("td");const c=mk("input");c.type="checkbox";c.checked=s.active;c.style.width="22px";c.onchange=()=>sb.from("services").update({active:c.checked}).eq("id",s.id);ta.append(c);tr.append(td,ta);t.append(tr)})}

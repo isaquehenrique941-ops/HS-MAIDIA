@@ -32,13 +32,14 @@
 <div class="big" id="dep"></div><p class="sub" id="pinfo" style="margin:6px 0 0"></p>
 <div id="pixbox"></div>
 <div class="sum" id="sum4"></div>
+<div id="proofbox"></div>
 <div class="row"><button class="btn" id="paid">Já paguei</button><a class="btn ghost" id="wa" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
 <p class="sub" style="margin-top:18px;font-size:13px">Guarde este link para ver ou cancelar seu agendamento: <a id="lnk" style="word-break:break-all"></a></p></div>
 
 <div class="card hide" id="s5"><div class="sum" id="sum5"></div><span class="st" id="stt"></span>
 <div class="row"><button class="btn ghost hide" id="cx">Cancelar agendamento</button><a class="btn ghost" href="agenda">Novo agendamento</a></div></div>
-</div><footer class="f"><a href="termos">Termos de uso</a>·<a href="privacidade">Política de privacidade</a><br><br>© 2026 HS Mídia · Belo Horizonte</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</div><footer class="f"><a href="termos">Termos de uso</a>·<a href="privacidade">Política de privacidade</a>·<a href="relatar">Relatar problema</a><br><br>© 2026 HS Mídia · Belo Horizonte</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/extras.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.querySelectorAll("[data-inst]").forEach(e=>e.remove());
@@ -104,7 +105,7 @@ function showPay(){const req=pay.required;
  if(cfg.pix_key){try{const code=brcode(cfg.pix_key,pay.deposit,cfg.pix_name||"HS Midia");b.append(mk("div","sub","Pague com o QR Code (valor "+brl(pay.deposit)+" já preenchido)"),drawQR(code));const cc=mk("button","btn","Copiar Pix copia e cola");cc.style.cssText="display:flex;margin:0 auto 18px";cc.onclick=()=>{navigator.clipboard.writeText(code);cc.textContent="Copiado!"};b.append(cc)}catch(e){}}
  if(keys.length){b.append(mk("div","sub","Chave Pix ("+(cfg.pix_name||"HS Mídia")+")"));keys.forEach(k=>{const p=mk("div","pix",k);const c=mk("button","btn ghost","Copiar");c.style.cssText="margin:0 0 10px";c.onclick=()=>{navigator.clipboard.writeText(k);c.textContent="Copiado!"};b.append(p,c)})}
  else b.append(mk("div","sub","A chave Pix será enviada por WhatsApp. Toque em “Falar no WhatsApp”."));
- $("paid").textContent=req?"Já paguei":"Já paguei o sinal";
+ $("paid").textContent=req?"Já paguei":"Já paguei o sinal";$("proofbox").textContent="";$("proofbox").append(xProofUpload(sb,token));
  sumHTML($("sum4"),[["Serviço",sel.svc.name],["Data",fmtD(sel.day)+" às "+sel.time]]);
  const url=location.origin+"/agenda?b="+token;$("lnk").textContent=url;$("lnk").href=url;
  $("wa").href="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent("Olá! Agendei "+sel.svc.name+" para "+fmtD(sel.day)+" às "+sel.time+".");go(4)}
