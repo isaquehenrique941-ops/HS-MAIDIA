@@ -43,8 +43,14 @@ function loginBox(onDone,opts){
  const em=mk("input");em.type="email";em.placeholder="seu@email.com";em.autocomplete="email";
  const cd=mk("input","hide");cd.inputMode="numeric";cd.placeholder="Código recebido";cd.autocomplete="one-time-code";cd.style.marginTop="10px";
  const go=mk("button","btn ghost","Enviar código");go.style.cssText="width:100%;margin-top:10px";
- let sent=false;
- go.onclick=async()=>{err.textContent="";
-  if(!sent){const r=await sb.auth.signInWithOtp({email:em.value.trim(),options:{shouldCreateUser:true}});if(r.error){err.textContent=r.error.message;return}sent=true;cd.classList.remove("hide");go.textContent="Entrar com o código";err.textContent="Enviamos um código para o seu e-mail."}
-  else{const r=await sb.auth.verifyOtp({email:em.value.trim(),token:cd.value.trim(),type:"email"});if(r.error){err.textContent="Código inválido ou expirado.";return}onDone()}};
+ let sent=false,busy=false;
+ const msg=m=>/rate limit|security purposes/i.test(m)?"Aguarde um minuto antes de pedir outro código.":/Database error saving/i.test(m)?"Já enviamos o código. Confira seu e-mail.":/invalid|expired/i.test(m)?"Código inválido ou expirado.":m;
+ go.onclick=async()=>{if(busy)return;err.textContent="";
+  if(!sent){const v=em.value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){err.textContent="Digite um e-mail válido.";return}
+   busy=true;go.disabled=true;const r=await sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true}});busy=false;go.disabled=false;
+   if(r.error&&!/Database error saving/i.test(r.error.message)){err.textContent=msg(r.error.message);return}
+   sent=true;cd.classList.remove("hide");cd.focus();go.textContent="Entrar com o código";err.style.color="#7fd4ff";err.textContent="Enviamos um código para o seu e-mail. Digite-o acima."}
+  else{const t=cd.value.trim().replace(/\s/g,"");if(!t){err.style.color="";err.textContent="Digite o código recebido por e-mail.";return}
+   busy=true;go.disabled=true;const r=await sb.auth.verifyOtp({email:em.value.trim(),token:t,type:"email"});busy=false;go.disabled=false;
+   if(r.error){err.style.color="";err.textContent=msg(r.error.message);return}onDone()}};
  box.append(em,cd,go,err);return box}
