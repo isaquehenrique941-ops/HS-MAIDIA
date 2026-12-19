@@ -1,0 +1,93 @@
+<!doctype html><html lang="pt-BR"><head><title>Agendar · HS Mídia</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
+<div class="top"><a class="b" href="/"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> HS MÍDIA</a><a class="l" href="/">← Voltar ao site</a></div>
+<div class="wrap">
+<h1>Agende seu <em>horário</em></h1><p class="sub">Escolha o serviço, o dia e o horário. Você reserva com um sinal por Pix e recebe a confirmação no WhatsApp.</p>
+<div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+
+<div class="card" id="s1"><div class="tabs" id="tabs"></div><div id="list"></div></div>
+
+<div class="card hide" id="s2"><div class="sum" id="sum2"></div>
+<label>Dia</label><input type="date" id="day"><div class="err" id="e2"></div>
+<label>Horário</label><div class="grid" id="slots"></div>
+<div class="row"><button class="btn ghost" data-go="1">Voltar</button><button class="btn" id="n2" disabled>Continuar</button></div></div>
+
+<div class="card hide" id="s3"><div class="sum" id="sum3"></div>
+<label>Seu nome</label><input id="nm" autocomplete="name" maxlength="80">
+<label>WhatsApp</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(31) 99999-9999" maxlength="20">
+<label>E-mail (opcional)</label><input id="em" type="email" autocomplete="email" maxlength="120">
+<label class="chk"><input type="checkbox" id="ok"><span>Li e aceito os <a href="termos" target="_blank">Termos de uso</a> e a <a href="privacidade" target="_blank">Política de privacidade</a>, e autorizo o uso dos meus dados para o agendamento.</span></label>
+<div class="err" id="e3"></div>
+<div class="row"><button class="btn ghost" data-go="2">Voltar</button><button class="btn" id="n3">Reservar e pagar sinal</button></div></div>
+
+<div class="card hide" id="s4"><p style="color:var(--g);font-weight:700;letter-spacing:.08em;font-size:12px;text-transform:uppercase">Pague o sinal por Pix</p>
+<div class="big" id="dep"></div><p class="sub" id="pinfo" style="margin:6px 0 0"></p>
+<div id="pixbox"></div>
+<div class="sum" id="sum4"></div>
+<div class="row"><button class="btn" id="paid">Já paguei</button><a class="btn ghost" id="wa" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+<p class="sub" style="margin-top:18px;font-size:13px">Guarde este link para ver ou cancelar seu agendamento: <a id="lnk" style="word-break:break-all"></a></p></div>
+
+<div class="card hide" id="s5"><div class="sum" id="sum5"></div><span class="st" id="stt"></span>
+<div class="row"><button class="btn ghost hide" id="cx">Cancelar agendamento</button><a class="btn ghost" href="agenda">Novo agendamento</a></div></div>
+</div><footer class="f"><a href="termos">Termos de uso</a>·<a href="privacidade">Política de privacidade</a><br><br>© 2026 HS Mídia · Belo Horizonte</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient("https://ejcbrzutnrhqjptyvttj.supabase.co","sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da");
+const $=id=>document.getElementById(id);
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmtD=d=>d.split("-").reverse().join("/");
+const hm=t=>t.slice(0,5);
+const ST={pending:"Aguardando pagamento",paid_informed:"Pagamento informado",confirmed:"Confirmado",cancelled:"Cancelado"};
+let services=[],cfg={},cur=null,sel={svc:null,day:null,time:null},token=null,pay=null;
+function go(n){for(let i=1;i<=5;i++)$("s"+i).classList.toggle("hide",i!==n);document.querySelectorAll("#steps i").forEach((e,i)=>e.classList.toggle("on",i<Math.min(n,4)));scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go));
+function todayStr(){const d=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Sao_Paulo"}));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nowMin(){const d=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Sao_Paulo"}));return d.getHours()*60+d.getMinutes()}
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sumHTML(el,rows){el.textContent="";rows.forEach(([k,v])=>{const d=mk("div");d.append(k+": ");d.append(mk("b",null,v));el.append(d)})}
+async function init(){
+ const [a,b]=await Promise.all([sb.from("services").select("*").eq("active",true).order("sort"),sb.from("settings").select("*").eq("id",1).single()]);
+ if(a.error||b.error){$("list").textContent="Não foi possível carregar. Tente de novo em instantes.";return}
+ services=a.data;cfg=b.data;
+ const p=new URLSearchParams(location.search).get("b");if(p){return view(p)}
+ const cats=[...new Set(services.map(s=>s.category))];cur=cats[0];
+ cats.forEach(c=>{const t=mk("button","tab",c);t.onclick=()=>{cur=c;draw()};t.dataset.c=c;$("tabs").append(t)});draw();go(1)}
+function draw(){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.c===cur));const l=$("list");l.textContent="";
+ services.filter(s=>s.category===cur).forEach(s=>{const o=mk("button","opt");const d=mk("div",null,s.name);d.append(mk("small",null,"Sinal de "+cfg.deposit_percent+"%: "+brl(s.price*cfg.deposit_percent/100)));o.append(d,mk("b",null,brl(s.price)));o.onclick=()=>{sel.svc=s;sel.time=null;setup2();go(2)};l.append(o)})}
+function setup2(){sumHTML($("sum2"),[["Serviço",sel.svc.name],["Valor",brl(sel.svc.price)]]);const d=$("day");d.min=todayStr();if(!d.value||d.value<d.min)d.value="";$("slots").textContent="";$("n2").disabled=true;$("e2").textContent="";if(d.value)loadSlots()}
+$("day").onchange=loadSlots;
+async function loadSlots(){const day=$("day").value;sel.day=day;sel.time=null;$("n2").disabled=true;const g=$("slots");g.textContent="Carregando…";$("e2").textContent="";
+ const [y,m,dd]=day.split("-").map(Number);const dow=new Date(y,m-1,dd).getDay();
+ const bl=await sb.from("blocked_dates").select("day").eq("day",day);
+ if(!cfg.days.includes(dow)||(bl.data&&bl.data.length)){g.textContent="";$("e2").textContent="Sem atendimento nesse dia. Escolha outro.";return}
+ const r=await sb.rpc("get_busy",{p_day:day});const busy=(r.data||[]).map(x=>[toMin(x.start_time),toMin(x.end_time)]);
+ g.textContent="";const dur=sel.svc.duration_min;let any=false;
+ for(let s=cfg.open_hour*60;s+dur<=cfg.close_hour*60;s+=60){
+  const free=!busy.some(([a,b])=>a<s+dur&&b>s)&&!(day===todayStr()&&s<=nowMin());
+  const c=mk("button","chip",String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"));c.disabled=!free;if(free)any=true;
+  c.onclick=()=>{g.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");sel.time=c.textContent;$("n2").disabled=false};g.append(c)}
+ if(!any){g.textContent="";$("e2").textContent="Sem horários livres nesse dia. Escolha outro."}}
+function toMin(t){return +t.slice(0,2)*60+ +t.slice(3,5)}
+$("n2").onclick=()=>{sumHTML($("sum3"),[["Serviço",sel.svc.name],["Data",fmtD(sel.day)+" às "+sel.time],["Valor",brl(sel.svc.price)]]);go(3)};
+$("n3").onclick=async()=>{const e=$("e3");e.textContent="";
+ if(!$("ok").checked){e.textContent="Aceite os termos para continuar.";return}
+ $("n3").disabled=true;
+ const r=await sb.rpc("create_booking",{p_service:sel.svc.id,p_day:sel.day,p_start:sel.time+":00",p_name:$("nm").value,p_phone:$("ph").value,p_email:$("em").value,p_consent:true});
+ $("n3").disabled=false;
+ if(r.error){e.textContent=r.error.message.includes("ocupado")?"Esse horário acabou de ser reservado. Escolha outro.":r.error.message;return}
+ token=r.data.token;pay=r.data;history.replaceState(null,"","?b="+token);showPay()};
+function showPay(){$("dep").textContent=brl(pay.deposit);$("pinfo").textContent="Sinal de "+cfg.deposit_percent+"% sobre "+brl(pay.price)+". O restante é combinado depois.";
+ const b=$("pixbox");b.textContent="";
+ if(cfg.pix_key){b.append(mk("div","sub","Chave Pix ("+(cfg.pix_name||"HS Mídia")+")"));const p=mk("div","pix",cfg.pix_key);const c=mk("button","btn ghost","Copiar chave");c.style.marginTop="4px";c.onclick=()=>{navigator.clipboard.writeText(cfg.pix_key);c.textContent="Copiado!"};b.append(p,c)}
+ else b.append(mk("div","sub","A chave Pix será enviada por WhatsApp. Toque em “Falar no WhatsApp”."));
+ sumHTML($("sum4"),[["Serviço",sel.svc.name],["Data",fmtD(sel.day)+" às "+sel.time]]);
+ const url=location.origin+"/agenda?b="+token;$("lnk").textContent=url;$("lnk").href=url;
+ $("wa").href="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent("Olá! Agendei "+sel.svc.name+" para "+fmtD(sel.day)+" às "+sel.time+". Segue o comprovante do sinal de "+brl(pay.deposit)+".");go(4)}
+$("paid").onclick=async()=>{$("paid").disabled=true;await sb.rpc("inform_payment",{p_token:token});view(token)};
+async function view(t){token=t;const r=await sb.rpc("get_booking",{p_token:t});go(5);
+ if(r.error||!r.data){$("sum5").textContent="Agendamento não encontrado.";return}
+ const b=r.data;sumHTML($("sum5"),[["Serviço",b.service_name],["Data",fmtD(b.day)+" às "+hm(b.start_time)],["Valor",brl(b.price)],["Sinal",brl(b.deposit)],["Nome",b.client_name]]);
+ const s=$("stt");s.className="st "+b.status;s.textContent=ST[b.status];
+ const x=$("cx");x.classList.toggle("hide",!["pending","paid_informed"].includes(b.status));
+ x.onclick=async()=>{if(confirm("Cancelar este agendamento?")){await sb.rpc("cancel_booking",{p_token:t});view(t)}}}
+init();
+</script></body></html>

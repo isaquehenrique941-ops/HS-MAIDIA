@@ -1,0 +1,69 @@
+<!doctype html><html lang="pt-BR"><head><title>Agenda admin · HS Mídia</title><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
+<div class="top"><a class="b" href="/"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> AGENDA · ADMIN</a><button class="mini hide" id="out">Sair</button></div>
+<div class="wrap" style="max-width:980px">
+
+<div id="login" class="card" style="max-width:420px;margin:30px auto">
+<h1 style="font-size:30px">Entrar</h1><p class="sub">Acesso só para a HS Mídia.</p>
+<label>E-mail</label><input id="le" type="email" autocomplete="username">
+<label>Senha</label><input id="lp" type="password" autocomplete="current-password">
+<div class="err" id="lerr"></div>
+<div class="row"><button class="btn" id="lgo">Entrar</button><button class="btn ghost" id="lsu">Criar acesso</button></div>
+<p class="sub" style="font-size:12px;margin-top:14px">Primeiro acesso: toque em “Criar acesso” com o e-mail do administrador, confirme o e-mail recebido e depois entre.</p></div>
+
+<div id="app" class="hide">
+<div class="tabs"><button class="tab on" data-p="p1">Agendamentos</button><button class="tab" data-p="p2">Configurações</button><button class="tab" data-p="p3">Serviços</button></div>
+
+<div id="p1" class="card"><div class="tabs" id="fl"></div><div style="overflow-x:auto"><table><thead><tr><th>Quando</th><th>Cliente</th><th>Serviço</th><th>Sinal</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div><p class="sub" id="empty" style="margin:14px 0 0"></p></div>
+
+<div id="p2" class="card hide">
+<label>Chave Pix</label><input id="pk"><label>Nome do recebedor</label><input id="pn">
+<label>Sinal (%)</label><input id="dp" type="number" min="0" max="100">
+<label>Abre às (hora)</label><input id="oh" type="number" min="0" max="23"><label>Fecha às (hora)</label><input id="ch" type="number" min="1" max="24">
+<label>Dias de atendimento</label><div class="tabs" id="dw"></div>
+<label>WhatsApp (com 55)</label><input id="wa">
+<div class="row"><button class="btn" id="sv">Salvar</button></div><div class="err" id="se"></div>
+<label style="margin-top:30px">Bloquear uma data</label><div class="row" style="margin-top:0"><input type="date" id="bd" style="max-width:220px"><button class="btn ghost" id="bb">Bloquear</button></div>
+<div id="bl" style="margin-top:12px"></div></div>
+
+<div id="p3" class="card hide"><div style="overflow-x:auto"><table><thead><tr><th>Serviço</th><th>Preço (R$)</th><th>Ativo</th></tr></thead><tbody id="sv3"></tbody></table></div></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient("https://ejcbrzutnrhqjptyvttj.supabase.co","sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da");
+const $=id=>document.getElementById(id);
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const ST={pending:"Aguardando",paid_informed:"Pagou (conferir)",confirmed:"Confirmado",cancelled:"Cancelado"};
+const DW=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+let cfg,filter="open",days=[];
+async function boot(){const {data}=await sb.auth.getSession();if(!data.session)return show(false);
+ const a=await sb.rpc("is_admin");if(a.data!==true){await sb.auth.signOut();show(false);$("lerr").textContent="Esse e-mail não tem acesso de administrador.";return}
+ show(true);load()}
+function show(v){$("login").classList.toggle("hide",v);$("app").classList.toggle("hide",!v);$("out").classList.toggle("hide",!v)}
+$("lgo").onclick=async()=>{$("lerr").textContent="";const r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(r.error){$("lerr").textContent="E-mail ou senha incorretos (ou e-mail ainda não confirmado).";return}boot()};
+$("lsu").onclick=async()=>{$("lerr").textContent="";if($("lp").value.length<8){$("lerr").textContent="Use uma senha de pelo menos 8 caracteres.";return}const r=await sb.auth.signUp({email:$("le").value.trim(),password:$("lp").value,options:{emailRedirectTo:location.href}});$("lerr").textContent=r.error?r.error.message:"Enviamos um e-mail de confirmação. Confirme e depois toque em Entrar."};
+$("out").onclick=async()=>{await sb.auth.signOut();show(false)};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("on",x===b));["p1","p2","p3"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.p))});
+async function load(){const s=await sb.from("settings").select("*").eq("id",1).single();cfg=s.data;fillCfg();loadBk();loadSvc();loadBlk()}
+function fillCfg(){$("pk").value=cfg.pix_key;$("pn").value=cfg.pix_name;$("dp").value=cfg.deposit_percent;$("oh").value=cfg.open_hour;$("ch").value=cfg.close_hour;$("wa").value=cfg.whatsapp;days=[...cfg.days];
+ const w=$("dw");w.textContent="";DW.forEach((n,i)=>{const c=mk("button","chip"+(days.includes(i)?" on":""),n);c.onclick=()=>{days=days.includes(i)?days.filter(x=>x!==i):[...days,i];c.classList.toggle("on")};w.append(c)})}
+$("sv").onclick=async()=>{const r=await sb.from("settings").update({pix_key:$("pk").value.trim(),pix_name:$("pn").value.trim(),deposit_percent:+$("dp").value,open_hour:+$("oh").value,close_hour:+$("ch").value,whatsapp:$("wa").value.replace(/\D/g,""),days}).eq("id",1);$("se").textContent=r.error?r.error.message:"Salvo."};
+const FL=[["open","Em aberto"],["confirmed","Confirmados"],["cancelled","Cancelados"],["all","Todos"]];
+async function loadBk(){const f=$("fl");f.textContent="";FL.forEach(([k,n])=>{const c=mk("button","tab"+(k===filter?" on":""),n);c.onclick=()=>{filter=k;loadBk()};f.append(c)});
+ let q=sb.from("bookings").select("*").order("day").order("start_time");
+ if(filter==="open")q=q.in("status",["pending","paid_informed"]);else if(filter!=="all")q=q.eq("status",filter);
+ const {data,error}=await q;const tb=$("tb");tb.textContent="";$("empty").textContent=error?error.message:(data.length?"":"Nenhum agendamento aqui.");
+ (data||[]).forEach(b=>{const tr=mk("tr");
+  tr.append(mk("td",null,b.day.split("-").reverse().join("/")+" "+b.start_time.slice(0,5)+"–"+b.end_time.slice(0,5)));
+  const c=mk("td");c.append(mk("div",null,b.client_name));const a=mk("a",null,b.client_phone);a.href="https://wa.me/55"+b.client_phone.replace(/\D/g,"").replace(/^55/,"");a.target="_blank";a.rel="noopener";c.append(a);tr.append(c);
+  tr.append(mk("td",null,b.service_name),mk("td",null,brl(b.deposit)));
+  const s=mk("td");s.append(mk("span","st "+b.status,ST[b.status]));tr.append(s);
+  const ac=mk("td");[["confirmed","Confirmar"],["cancelled","Cancelar"],["pending","Reabrir"]].forEach(([st,n])=>{if(st===b.status)return;const m=mk("button","mini",n);m.onclick=async()=>{await sb.from("bookings").update({status:st}).eq("id",b.id);loadBk()};ac.append(m)});
+  tr.append(ac);tb.append(tr)})}
+async function loadSvc(){const {data}=await sb.from("services").select("*").order("sort");const t=$("sv3");t.textContent="";
+ data.forEach(s=>{const tr=mk("tr");tr.append(mk("td",null,s.name));const td=mk("td");const i=mk("input");i.type="number";i.step="0.01";i.value=s.price;i.style.maxWidth="130px";i.onchange=()=>sb.from("services").update({price:+i.value}).eq("id",s.id);td.append(i);
+  const ta=mk("td");const c=mk("input");c.type="checkbox";c.checked=s.active;c.style.width="22px";c.onchange=()=>sb.from("services").update({active:c.checked}).eq("id",s.id);ta.append(c);tr.append(td,ta);t.append(tr)})}
+async function loadBlk(){const {data}=await sb.from("blocked_dates").select("*").order("day");const b=$("bl");b.textContent="";(data||[]).forEach(d=>{const m=mk("button","mini",d.day.split("-").reverse().join("/")+"  ✕");m.onclick=async()=>{await sb.from("blocked_dates").delete().eq("day",d.day);loadBlk()};b.append(m)})}
+$("bb").onclick=async()=>{if(!$("bd").value)return;await sb.from("blocked_dates").upsert({day:$("bd").value});loadBlk()};
+boot();
+</script></body></html>
