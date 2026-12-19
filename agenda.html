@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><title>Agendar · HS Mídia</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
 <div class="top"><a class="b" href="/"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> HS MÍDIA</a><a class="l" href="/">← Voltar ao site</a></div>
 <div class="wrap">
-<h1>Agende seu <em>horário</em></h1><p class="sub">Escolha o serviço, o dia e o horário. Você reserva com um sinal por Pix e recebe a confirmação no WhatsApp.</p>
+<h1>Agende seu <em>horário</em></h1><p class="sub">Escolha o serviço, o dia e o horário. Agendando com 72h ou mais de antecedência, o horário é garantido com um sinal de 30% por Pix. Com menos de 72h, o sinal é opcional.</p>
 <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
 
 <div class="card" id="s1"><div class="tabs" id="tabs"></div><div id="list"></div></div>
@@ -74,14 +74,19 @@ $("n3").onclick=async()=>{const e=$("e3");e.textContent="";
  const r=await sb.rpc("create_booking",{p_service:sel.svc.id,p_day:sel.day,p_start:sel.time+":00",p_name:$("nm").value,p_phone:$("ph").value,p_email:$("em").value,p_consent:true});
  $("n3").disabled=false;
  if(r.error){e.textContent=r.error.message.includes("ocupado")?"Esse horário acabou de ser reservado. Escolha outro.":r.error.message;return}
- token=r.data.token;pay=r.data;history.replaceState(null,"","?b="+token);showPay()};
-function showPay(){$("dep").textContent=brl(pay.deposit);$("pinfo").textContent="Sinal de "+cfg.deposit_percent+"% sobre "+brl(pay.price)+". O restante é combinado depois.";
+ token=r.data.token;pay=r.data;fetch("https://ejcbrzutnrhqjptyvttj.supabase.co/functions/v1/notify",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da"},body:JSON.stringify({action:"new",token})}).catch(()=>{});history.replaceState(null,"","?b="+token);showPay()};
+function showPay(){const req=pay.required;
+ document.querySelector("#s4 > p").textContent=req?"Pague o sinal por Pix":"Horário reservado!";
+ $("dep").textContent=req?brl(pay.deposit):"Sinal opcional";
+ $("pinfo").textContent=req?"Sinal obrigatório de "+cfg.deposit_percent+"% sobre "+brl(pay.price)+" para garantir o horário (agendamento com 72h ou mais de antecedência). O restante é combinado depois.":"Como o agendamento é com menos de 72h de antecedência, o sinal não é obrigatório. Se quiser garantir ainda mais o horário, você pode pagar "+brl(pay.deposit)+" por Pix.";
  const b=$("pixbox");b.textContent="";
- if(cfg.pix_key){b.append(mk("div","sub","Chave Pix ("+(cfg.pix_name||"HS Mídia")+")"));const p=mk("div","pix",cfg.pix_key);const c=mk("button","btn ghost","Copiar chave");c.style.marginTop="4px";c.onclick=()=>{navigator.clipboard.writeText(cfg.pix_key);c.textContent="Copiado!"};b.append(p,c)}
+ const keys=[cfg.pix_key,cfg.pix_key2].filter(Boolean);
+ if(keys.length){b.append(mk("div","sub","Chave Pix ("+(cfg.pix_name||"HS Mídia")+")"));keys.forEach(k=>{const p=mk("div","pix",k);const c=mk("button","btn ghost","Copiar");c.style.cssText="margin:0 0 10px";c.onclick=()=>{navigator.clipboard.writeText(k);c.textContent="Copiado!"};b.append(p,c)})}
  else b.append(mk("div","sub","A chave Pix será enviada por WhatsApp. Toque em “Falar no WhatsApp”."));
+ $("paid").textContent=req?"Já paguei":"Já paguei o sinal";
  sumHTML($("sum4"),[["Serviço",sel.svc.name],["Data",fmtD(sel.day)+" às "+sel.time]]);
  const url=location.origin+"/agenda?b="+token;$("lnk").textContent=url;$("lnk").href=url;
- $("wa").href="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent("Olá! Agendei "+sel.svc.name+" para "+fmtD(sel.day)+" às "+sel.time+". Segue o comprovante do sinal de "+brl(pay.deposit)+".");go(4)}
+ $("wa").href="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent("Olá! Agendei "+sel.svc.name+" para "+fmtD(sel.day)+" às "+sel.time+".");go(4)}
 $("paid").onclick=async()=>{$("paid").disabled=true;await sb.rpc("inform_payment",{p_token:token});fetch("https://ejcbrzutnrhqjptyvttj.supabase.co/functions/v1/notify",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da"},body:JSON.stringify({action:"paid",token})}).catch(()=>{});view(token)};
 async function view(t){token=t;const r=await sb.rpc("get_booking",{p_token:t});go(5);
  if(r.error||!r.data){$("sum5").textContent="Agendamento não encontrado.";return}
