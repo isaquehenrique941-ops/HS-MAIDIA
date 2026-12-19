@@ -12,6 +12,9 @@
 <div class="row"><button class="btn ghost" data-go="1">Voltar</button><button class="btn" id="n2" disabled>Continuar</button></div></div>
 
 <div class="card hide" id="s3"><div class="sum" id="sum3"></div>
+<label>Qual é a ocasião?</label>
+<select id="oc"><option value="">Escolha…</option><option>Casamento</option><option>Aniversário</option><option>Formatura</option><option>Evento corporativo</option><option>Feira ou congresso</option><option>Lançamento de produto</option><option>Confraternização</option><option>Conteúdo para redes sociais</option><option value="__o">Outro</option></select>
+<input id="oc2" class="hide" maxlength="100" placeholder="Qual ocasião?" style="margin-top:10px">
 <label>Seu nome</label><input id="nm" autocomplete="name" maxlength="80">
 <label>WhatsApp</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(31) 99999-9999" maxlength="20">
 <label>E-mail (para acompanhar no app e receber avisos)</label><input id="em" type="email" autocomplete="email" maxlength="120">
@@ -69,10 +72,13 @@ async function loadSlots(){const day=$("day").value;sel.day=day;sel.time=null;$(
  if(!any){g.textContent="";$("e2").textContent="Sem horários livres nesse dia. Escolha outro."}}
 function toMin(t){return +t.slice(0,2)*60+ +t.slice(3,5)}
 $("n2").onclick=()=>{sumHTML($("sum3"),[["Serviço",sel.svc.name],["Data",fmtD(sel.day)+" às "+sel.time],["Valor",brl(sel.svc.price)]]);go(3)};
+$("oc").onchange=()=>$("oc2").classList.toggle("hide",$("oc").value!=="__o");
 $("n3").onclick=async()=>{const e=$("e3");e.textContent="";
+ const occ=$("oc").value==="__o"?$("oc2").value.trim():$("oc").value;
+ if(!occ){e.textContent=$("oc").value==="__o"?"Conte qual é a ocasião.":"Escolha a ocasião do serviço.";return}
  if(!$("ok").checked){e.textContent="Aceite os termos para continuar.";return}
  $("n3").disabled=true;
- const r=await sb.rpc("create_booking",{p_service:sel.svc.id,p_day:sel.day,p_start:sel.time+":00",p_name:$("nm").value,p_phone:$("ph").value,p_email:$("em").value,p_consent:true});
+ const r=await sb.rpc("create_booking",{p_service:sel.svc.id,p_day:sel.day,p_start:sel.time+":00",p_name:$("nm").value,p_phone:$("ph").value,p_email:$("em").value,p_consent:true,p_occasion:occ});
  $("n3").disabled=false;
  if(r.error){e.textContent=r.error.message.includes("ocupado")?"Esse horário acabou de ser reservado. Escolha outro.":r.error.message;return}
  token=r.data.token;pay=r.data;fetch("https://ejcbrzutnrhqjptyvttj.supabase.co/functions/v1/notify",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da"},body:JSON.stringify({action:"new",token})}).catch(()=>{});history.replaceState(null,"","?b="+token);showPay()};

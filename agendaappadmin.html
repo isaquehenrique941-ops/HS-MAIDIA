@@ -29,7 +29,7 @@ async function boot(){
   list.textContent="";if(error){list.textContent=error.message;return}
   if(!b.length)list.append(mk("p","sub","Nenhum agendamento a partir de hoje."));
   b.forEach(x=>{const c=mk("div","card");c.style.marginBottom="14px";
-   c.append(mk("b",null,x.client_name+" · "+x.service_name));
+   c.append(mk("b",null,x.client_name+" · "+x.service_name));if(x.occasion){c.append(mk("div","sub","Ocasião: "+x.occasion));c.lastChild.style.margin="4px 0 0"}
    c.append(mk("div","sub",x.day.split("-").reverse().join("/")+" "+x.start_time.slice(0,5)+"–"+x.end_time.slice(0,5)+" · sinal "+brl(x.deposit)+(x.deposit_required?" (obrigatório)":" (opcional)")));c.lastChild.style.margin="4px 0 10px";
    c.append(mk("span","st "+x.status,ST[x.status]));
    const row=mk("div","row");row.style.marginTop="14px";

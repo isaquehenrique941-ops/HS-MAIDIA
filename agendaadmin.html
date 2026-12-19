@@ -60,7 +60,7 @@ async function loadBk(){const f=$("fl");f.textContent="";FL.forEach(([k,n])=>{co
  (data||[]).forEach(b=>{const tr=mk("tr");
   tr.append(mk("td",null,b.day.split("-").reverse().join("/")+" "+b.start_time.slice(0,5)+"–"+b.end_time.slice(0,5)));
   const c=mk("td");c.append(mk("div",null,b.client_name));const a=mk("a",null,b.client_phone);a.href="https://wa.me/55"+b.client_phone.replace(/\D/g,"").replace(/^55/,"");a.target="_blank";a.rel="noopener";c.append(a);tr.append(c);
-  tr.append(mk("td",null,b.service_name),mk("td",null,brl(b.deposit)));
+  tr.append(mk("td",null,b.service_name+(b.occasion?" · "+b.occasion:"")),mk("td",null,brl(b.deposit)));
   const s=mk("td");s.append(mk("span","st "+b.status,ST[b.status]));tr.append(s);
   const ac=mk("td");[["confirmed","Confirmar"],["cancelled","Cancelar"],["pending","Reabrir"]].forEach(([st,n])=>{if(st===b.status)return;const m=mk("button","mini",n);m.onclick=async()=>{await sb.from("bookings").update({status:st}).eq("id",b.id);loadBk()};ac.append(m)});
   tr.append(ac);tb.append(tr)})}
