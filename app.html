@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><title>HS Mídia · Meu app</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e0e0e"><link rel="manifest" href="/manifest-app.json"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
+<div class="top"><a class="b" href="#"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> Meu app</a><button class="mini hide" id="out">Sair</button></div>
+<div class="wrap" id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script>
+<script>
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const ST={pending:"Aguardando pagamento",paid_informed:"Pagamento informado",confirmed:"Confirmado",cancelled:"Cancelado"};
+let timer=null;
+async function boot(){
+ if(!installGate())return;
+ const {data}=await sb.auth.getSession();const root=$("root");root.textContent="";
+ if(!data.session){root.append(loginBox(boot,{sub:"Entre para ver seus agendamentos e acompanhar o Isaque a caminho."}));$("out").classList.add("hide");return}
+ $("out").classList.remove("hide");$("out").onclick=async()=>{await sb.auth.signOut();boot()};
+ const email=data.session.user.email;
+ root.append(mk("h1",null,"Meus agendamentos"),mk("p","sub","Conectado como "+email));
+ const nb=mk("button","btn ghost","Ativar notificações");nb.style.marginBottom="18px";nb.onclick=async()=>{try{await enablePush(email);nb.textContent="Notificações ativadas ✓";nb.disabled=true}catch(e){alert(e.message)}};
+ if(Notification.permission==="granted"){enablePush(email).catch(()=>{});nb.textContent="Notificações ativadas ✓";nb.disabled=true}
+ root.append(nb);
+ const list=mk("div");root.append(list,mk("a","btn","Novo agendamento"));root.lastChild.href="/agenda";root.lastChild.style.marginTop="14px";
+ async function load(){
+  const b=await sb.from("bookings").select("*").order("day",{ascending:false}).order("start_time");
+  const t=await sb.from("trips").select("*");const trips=Object.fromEntries((t.data||[]).map(x=>[x.booking_id,x]));
+  list.textContent="";
+  if(!(b.data||[]).length){list.append(mk("p","sub","Nenhum agendamento com este e-mail. Use o mesmo e-mail ao agendar."));return}
+  b.data.forEach(x=>{const c=mk("div","card");c.style.marginBottom="14px";
+   c.append(mk("b",null,x.service_name),mk("div","sub",x.day.split("-").reverse().join("/")+" às "+x.start_time.slice(0,5)));c.lastChild.style.margin="4px 0 10px";
+   c.append(mk("span","st "+x.status,ST[x.status]));
+   const tr=trips[x.id];
+   if(tr&&tr.status==="enroute"&&tr.lat!=null){
+    const d=0.006,bb=[tr.lng-d,tr.lat-d,tr.lng+d,tr.lat+d].join("%2C");
+    c.append(mk("p",null,"O Isaque está a caminho. Atualizado às "+new Date(tr.updated_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));c.lastChild.style.margin="14px 0 0";
+    const f=mk("iframe","map");f.src="https://www.openstreetmap.org/export/embed.html?bbox="+bb+"&layer=mapnik&marker="+tr.lat+"%2C"+tr.lng;c.append(f)}
+   else if(tr&&tr.status==="arrived"){c.append(mk("p",null,"O Isaque chegou ao local."));c.lastChild.style.margin="14px 0 0"}
+   list.append(c)})}
+ load();clearInterval(timer);timer=setInterval(load,8000);
+}
+boot();
+</script></body></html>

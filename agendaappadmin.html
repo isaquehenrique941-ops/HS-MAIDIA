@@ -1,0 +1,56 @@
+<!doctype html><html lang="pt-BR"><head><title>HS Mídia · Agenda app</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e0e0e"><link rel="manifest" href="/manifest-agendaappadmin.json"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
+<div class="top"><a class="b" href="#"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> Agenda app</a><button class="mini hide" id="out">Sair</button></div>
+<div class="wrap" id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script>
+<script>
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const ST={pending:"Aguardando",paid_informed:"Pagou (conferir)",confirmed:"Confirmado",cancelled:"Cancelado"};
+let timer=null,watchId=null,activeId=null;
+function today(){const d=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Sao_Paulo"}));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+async function boot(){
+ if(!installGate())return;
+ const {data}=await sb.auth.getSession();const root=$("root");root.textContent="";
+ if(!data.session){root.append(loginBox(boot,{sub:"Acesso só para a HS Mídia."}));$("out").classList.add("hide");return}
+ const a=await sb.rpc("is_admin");
+ if(a.data!==true){await sb.auth.signOut();root.append(loginBox(boot,{sub:"Esse e-mail não tem acesso de administrador."}));return}
+ $("out").classList.remove("hide");$("out").onclick=async()=>{await sb.auth.signOut();boot()};
+ const email=data.session.user.email;
+ root.append(mk("h1",null,"Agenda"),mk("p","sub","Conectado como "+email));
+ const nb=mk("button","btn","Ativar notificações de sinal pago");nb.style.marginBottom="18px";
+ nb.onclick=async()=>{try{await enablePush(email);nb.textContent="Notificações ativadas ✓";nb.disabled=true}catch(e){alert(e.message)}};
+ if(Notification.permission==="granted"){enablePush(email).catch(()=>{});nb.textContent="Notificações ativadas ✓";nb.disabled=true}
+ const info=mk("div","err");info.style.color="#7fd4ff";
+ const list=mk("div");root.append(nb,info,list);
+ async function load(){
+  const {data:b,error}=await sb.from("bookings").select("*").gte("day",today()).neq("status","cancelled").order("day").order("start_time");
+  const {data:t}=await sb.from("trips").select("*");const trips=Object.fromEntries((t||[]).map(x=>[x.booking_id,x]));
+  list.textContent="";if(error){list.textContent=error.message;return}
+  if(!b.length)list.append(mk("p","sub","Nenhum agendamento a partir de hoje."));
+  b.forEach(x=>{const c=mk("div","card");c.style.marginBottom="14px";
+   c.append(mk("b",null,x.client_name+" · "+x.service_name));
+   c.append(mk("div","sub",x.day.split("-").reverse().join("/")+" "+x.start_time.slice(0,5)+"–"+x.end_time.slice(0,5)+" · sinal "+brl(x.deposit)));c.lastChild.style.margin="4px 0 10px";
+   c.append(mk("span","st "+x.status,ST[x.status]));
+   const row=mk("div","row");row.style.marginTop="14px";
+   const wa=mk("a","btn ghost","WhatsApp");wa.href="https://wa.me/55"+x.client_phone.replace(/\D/g,"").replace(/^55/,"");wa.target="_blank";wa.rel="noopener";row.append(wa);
+   if(x.status!=="confirmed"){const k=mk("button","btn","Confirmar");k.onclick=async()=>{await sb.from("bookings").update({status:"confirmed"}).eq("id",x.id);callNotify({action:"confirmed",booking_id:x.id});load()};row.append(k)}
+   const tr=trips[x.id];
+   if(activeId===x.id||(tr&&tr.status==="enroute"&&!activeId)){const ar=mk("button","btn","Cheguei");ar.onclick=()=>stopTrip(x,true,load);row.append(ar);c.append(mk("p","sub","Compartilhando sua localização com o cliente."));c.lastChild.style.margin="12px 0 0"}
+   else if(x.client_email){const en=mk("button","btn ghost","Estou a caminho");en.onclick=()=>startTrip(x,load,info);row.append(en)}
+   else c.append(mk("p","sub","Cliente sem e-mail: não vê o mapa no app."));
+   c.append(row);list.append(c)})}
+ load();clearInterval(timer);timer=setInterval(load,15000);
+}
+function startTrip(x,reload,info){
+ if(!navigator.geolocation){alert("Este aparelho não tem localização.");return}
+ activeId=x.id;let first=true;
+ watchId=navigator.geolocation.watchPosition(async p=>{
+  await sb.from("trips").upsert({booking_id:x.id,lat:p.coords.latitude,lng:p.coords.longitude,status:"enroute",updated_at:new Date().toISOString()});
+  if(first){first=false;callNotify({action:"enroute",booking_id:x.id});info.textContent="Localização sendo enviada. Mantenha o app aberto durante o trajeto.";reload()}
+ },e=>{activeId=null;alert("Não foi possível pegar a localização: "+e.message)},{enableHighAccuracy:true,maximumAge:5000});
+}
+async function stopTrip(x,arrived,reload){
+ if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null;activeId=null;
+ await sb.from("trips").upsert({booking_id:x.id,status:"arrived",updated_at:new Date().toISOString()});
+ if(arrived)callNotify({action:"arrived",booking_id:x.id});reload()}
+boot();
+</script></body></html>
