@@ -30,6 +30,7 @@
 <div class="row"><button class="btn ghost hide" id="cx">Cancelar agendamento</button><a class="btn ghost" href="agenda">Novo agendamento</a></div></div>
 </div><footer class="f"><a href="termos">Termos de uso</a>·<a href="privacidade">Política de privacidade</a><br><br>© 2026 HS Mídia · Belo Horizonte</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 const sb=supabase.createClient("https://ejcbrzutnrhqjptyvttj.supabase.co","sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da");
 const $=id=>document.getElementById(id);
@@ -75,12 +76,19 @@ $("n3").onclick=async()=>{const e=$("e3");e.textContent="";
  $("n3").disabled=false;
  if(r.error){e.textContent=r.error.message.includes("ocupado")?"Esse horário acabou de ser reservado. Escolha outro.":r.error.message;return}
  token=r.data.token;pay=r.data;fetch("https://ejcbrzutnrhqjptyvttj.supabase.co/functions/v1/notify",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da"},body:JSON.stringify({action:"new",token})}).catch(()=>{});history.replaceState(null,"","?b="+token);showPay()};
+function crc16(str){let c=0xFFFF;for(let i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+function tlv(id,v){return id+String(v.length).padStart(2,"0")+v}
+function pixKey(k){k=k.trim();if(k.includes("@"))return k.toLowerCase();const d=k.replace(/\D/g,"");if(d.length>=10&&d.length<=11&&!/^(\d)\1+$/.test(d)&&k.replace(/[\d\s()+-]/g,"")==="")return "+55"+d;return k}
+function brcode(key,amount,name){const clean=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase();
+ const p=tlv("00","01")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",pixKey(key)))+tlv("52","0000")+tlv("53","986")+tlv("54",Number(amount).toFixed(2))+tlv("58","BR")+tlv("59",(clean(name)||"HS MIDIA").slice(0,25))+tlv("60","BELO HORIZONTE")+tlv("62",tlv("05","***"))+"6304";return p+crc16(p)}
+function drawQR(text){const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),z=6,m=4,sz=(n+2*m)*z;const c=document.createElement("canvas");c.width=c.height=sz;c.style.cssText="width:min(260px,70vw);height:auto;border-radius:14px;display:block;margin:10px auto";const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,sz,sz);x.fillStyle="#000";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*z,(r+m)*z,z,z);return c}
 function showPay(){const req=pay.required;
  document.querySelector("#s4 > p").textContent=req?"Pague o sinal por Pix":"Horário reservado!";
  $("dep").textContent=req?brl(pay.deposit):"Sinal opcional";
  $("pinfo").textContent=req?"Sinal obrigatório de "+cfg.deposit_percent+"% sobre "+brl(pay.price)+" para garantir o horário (agendamento com 72h ou mais de antecedência). O restante é combinado depois.":"Como o agendamento é com menos de 72h de antecedência, o sinal não é obrigatório. Se quiser garantir ainda mais o horário, você pode pagar "+brl(pay.deposit)+" por Pix.";
  const b=$("pixbox");b.textContent="";
  const keys=[cfg.pix_key,cfg.pix_key2].filter(Boolean);
+ if(cfg.pix_key){try{const code=brcode(cfg.pix_key,pay.deposit,cfg.pix_name||"HS Midia");b.append(mk("div","sub","Pague com o QR Code (valor "+brl(pay.deposit)+" já preenchido)"),drawQR(code));const cc=mk("button","btn","Copiar Pix copia e cola");cc.style.cssText="display:flex;margin:0 auto 18px";cc.onclick=()=>{navigator.clipboard.writeText(code);cc.textContent="Copiado!"};b.append(cc)}catch(e){}}
  if(keys.length){b.append(mk("div","sub","Chave Pix ("+(cfg.pix_name||"HS Mídia")+")"));keys.forEach(k=>{const p=mk("div","pix",k);const c=mk("button","btn ghost","Copiar");c.style.cssText="margin:0 0 10px";c.onclick=()=>{navigator.clipboard.writeText(k);c.textContent="Copiado!"};b.append(p,c)})}
  else b.append(mk("div","sub","A chave Pix será enviada por WhatsApp. Toque em “Falar no WhatsApp”."));
  $("paid").textContent=req?"Já paguei":"Já paguei o sinal";
