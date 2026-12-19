@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><title>HS Mídia · Agenda app</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e0e0e"><link rel="manifest" href="/manifest-agendaappadmin.json"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="agenda.css"></head><body>
 <div class="top"><a class="b" href="#"><svg viewBox="0 0 220 120" aria-hidden="true"><rect x="0" y="0" width="26" height="120"/><rect x="58" y="0" width="26" height="120"/><rect x="0" y="47" width="220" height="26"/><rect x="110" y="0" width="110" height="26"/><rect x="110" y="0" width="26" height="47"/><rect x="194" y="47" width="26" height="73"/><rect x="110" y="94" width="110" height="26"/></svg> Agenda app</a><button class="mini hide" id="out">Sair</button></div>
 <div class="wrap" id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/pwa.js"></script><script src="/panel.js"></script>
 <script>
 const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const ST={pending:"Aguardando",paid_informed:"Pagou (conferir)",confirmed:"Confirmado",cancelled:"Cancelado"};
@@ -11,8 +11,10 @@ async function boot(){
  if(!installGate())return;
  const {data}=await sb.auth.getSession();const root=$("root");root.textContent="";
  if(!data.session){root.append(loginBox(boot,{sub:"Acesso só para a HS Mídia."}));$("out").classList.add("hide");return}
+ const al=await sb.rpc("is_allowed_email");
+ if(al.data!==true){await sb.auth.signOut();root.append(loginBox(boot,{sub:"Esse e-mail não tem acesso de administrador."}));return}
  const a=await sb.rpc("is_admin");
- if(a.data!==true){await sb.auth.signOut();root.append(loginBox(boot,{sub:"Esse e-mail não tem acesso de administrador."}));return}
+ if(a.data!==true){$("out").classList.remove("hide");$("out").onclick=async()=>{await sb.auth.signOut();boot()};return panelGate(sb,SB_URL,SB_KEY,root,boot,m=>{boot()})}
  $("out").classList.remove("hide");$("out").onclick=async()=>{await sb.auth.signOut();boot()};
  const email=data.session.user.email;
  root.append(mk("h1",null,"Agenda"),mk("p","sub","Conectado como "+email));

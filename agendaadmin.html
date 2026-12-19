@@ -10,6 +10,7 @@
 <div class="row"><button class="btn" id="lgo">Entrar</button><button class="btn ghost" id="lsu">Criar acesso</button></div>
 <p class="sub" style="font-size:12px;margin-top:14px">Primeiro acesso: toque em “Criar acesso” com o e-mail do administrador, confirme o e-mail recebido e depois entre.</p></div>
 
+<div id="panelbox" class="hide"></div>
 <div id="app" class="hide">
 <div class="tabs"><button class="tab on" data-p="p1">Agendamentos</button><button class="tab" data-p="p2">Configurações</button><button class="tab" data-p="p3">Serviços</button></div>
 
@@ -27,7 +28,7 @@
 
 <div id="p3" class="card hide"><div style="overflow-x:auto"><table><thead><tr><th>Serviço</th><th>Preço (R$)</th><th>Ativo</th></tr></thead><tbody id="sv3"></tbody></table></div></div>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/panel.js"></script>
 <script>
 const sb=supabase.createClient("https://ejcbrzutnrhqjptyvttj.supabase.co","sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da");
 const $=id=>document.getElementById(id);
@@ -37,8 +38,11 @@ const DW=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 let cfg,filter="open",days=[];
 async function boot(){const {data}=await sb.auth.getSession();if(!data.session)return show(false);
- const a=await sb.rpc("is_admin");if(a.data!==true){await sb.auth.signOut();show(false);$("lerr").textContent="Esse e-mail não tem acesso de administrador.";return}
- show(true);load()}
+ const al=await sb.rpc("is_allowed_email");if(al.data!==true){await sb.auth.signOut();show(false);$("lerr").textContent="Esse e-mail não tem acesso de administrador.";return}
+ const a=await sb.rpc("is_admin");
+ if(a.data!==true){$("login").classList.add("hide");$("app").classList.add("hide");$("out").classList.remove("hide");const pb=$("panelbox");pb.classList.remove("hide");
+  return panelGate(sb,"https://ejcbrzutnrhqjptyvttj.supabase.co","sb_publishable_qc5YDkbREBMUYTdRMvjdBQ_kG35E9da",pb,()=>{pb.classList.add("hide");boot()},m=>{pb.classList.add("hide");show(false);$("lerr").textContent=m||""})}
+ $("panelbox").classList.add("hide");show(true);load()}
 function show(v){$("login").classList.toggle("hide",v);$("app").classList.toggle("hide",!v);$("out").classList.toggle("hide",!v)}
 $("lgo").onclick=async()=>{$("lerr").textContent="";const r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(r.error){$("lerr").textContent="E-mail ou senha incorretos (ou e-mail ainda não confirmado).";return}boot()};
 $("lsu").onclick=async()=>{$("lerr").textContent="";if($("lp").value.length<8){$("lerr").textContent="Use uma senha de pelo menos 8 caracteres.";return}const r=await sb.auth.signUp({email:$("le").value.trim(),password:$("lp").value,options:{emailRedirectTo:location.href}});$("lerr").textContent=r.error?r.error.message:"Enviamos um e-mail de confirmação. Confirme e depois toque em Entrar."};
